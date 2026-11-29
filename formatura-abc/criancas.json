@@ -1,0 +1,14 @@
+[
+  {
+    "slug": "sofia", "nome": "Sofia", "emoji": "🦄", "cor": "#FF8FB1",
+    "video": "", "musica": "",
+    "letra": ["Sofia, Sofia, de letrinha em letrinha,", "aprendeu a ler a história da sua vidinha.", "O S de sorriso, o O de ousadia,", "o F de fantasia que cada dia alegria!"],
+    "recado": "Sofia, você ilumina nossa sala todos os dias. Que a curiosidade nunca te abandone! — Profª Ana"
+  },
+  {
+    "slug": "miguel", "nome": "Miguel", "emoji": "🚀", "cor": "#5BB5FF",
+    "video": "", "musica": "",
+    "letra": ["Miguel foi lá pro espaço,", "descobrindo cada palavra, passo a passo.", "M de mágico, I de incrível, G de gigante,", "o ABC inteiro foi seu, num instante!"],
+    "recado": "Miguel, que alegria ver você descobrindo o mundo das letras! Continue voando alto. — Profª Ana"
+  }
+]

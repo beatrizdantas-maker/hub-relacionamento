@@ -84,3 +84,22 @@ footer{padding:30px 0 50px;text-align:center;color:var(--muted);font-size:.9rem}
 .debug a{color:#9fd3ff;margin-left:6px}
 @media (max-width:520px){.two{grid-template-columns:1fr}nav a{margin-left:10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== site individual: hero com fotos ===== */
+body{margin:0}
+.photo-hero{position:relative;min-height:88vh;display:grid;align-items:end;color:#fff;overflow:hidden;background:linear-gradient(135deg,var(--c),var(--c2))}
+.photo-hero .slide{position:absolute;inset:0;background-size:cover;background-position:center 25%;opacity:0;transition:opacity 1.2s}
+.photo-hero .slide.on{opacity:1}
+.photo-hero .emojiBg{position:absolute;inset:0;display:grid;place-items:center;font-size:min(46vw,260px);opacity:.9}
+.photo-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#000b 0%,#0000 55%)}
+.photo-hero .txt{position:relative;z-index:2;padding:0 20px 38px;max-width:980px;margin:0 auto;width:100%}
+.photo-hero .pill{background:#fff;color:#2B2A33;border-color:#fff}
+.photo-hero h1{font-size:clamp(3.2rem,16vw,7rem);margin:10px 0 4px;text-shadow:0 3px 18px #0006}
+.photo-hero p{margin:0;font-size:1.2rem;font-weight:800;text-shadow:0 1px 8px #0008}
+.dots{position:absolute;z-index:2;left:0;right:0;bottom:12px;display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#fff6}.dots i.on{background:#fff}
+.nav2{position:sticky;top:0;z-index:10;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 12px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav2 a{text-decoration:none;font-weight:800;font-size:.9rem;padding:6px 12px;border-radius:999px;background:var(--card);border:2px solid var(--line)}
+.wrap section:first-child{padding-top:26px}
+.album{columns:2 160px;column-gap:10px}
+.album .tile img{cursor:zoom-in}
