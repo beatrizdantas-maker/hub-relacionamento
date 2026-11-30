@@ -33,10 +33,10 @@ const hero = `
   ${C.fotos.length>1?`<div class="dots">${C.fotos.slice(0,6).map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''}
 </header>
 <nav class="nav2">${rec
-  ? '<a href="#album">Álbum</a><a href="#musica">Música</a><a href="#cartinha">Cartinha</a><a href="#mensagens">Mensagens</a><a href="#capsula">Cápsula</a>'
-  : '<a href="#video">Vídeo</a><a href="#musica">Música</a><a href="#detalhes">Festa</a><a href="#presenca">Presença</a>'}</nav>`;
+  ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#cartinha">Cartinha</a><a href="#mensagens">Mensagens</a><a href="#capsula">Cápsula</a>'
+  : '<a href="#video">Vídeo</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#detalhes">Festa</a><a href="#presenca">Presença</a>'}</nav>`;
 
-const player = `
+const player = !C.musica ? '' : `
 <section id="musica"><h2>🎵 A música da ${esc(C.nome)}</h2>
   <div class="player">${C.musica?`<audio id="aud" src="${esc(C.musica)}" preload="none"></audio>`:''}
     <button id="pl" ${C.musica?'':'disabled'} aria-label="Tocar música">▶</button>
@@ -111,7 +111,7 @@ if(slides.length>1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
 }
 // player
 const pl=$('#pl'), au=$('#aud');
-if(au){ pl.onclick=()=>{ au.paused?(au.play(),pl.textContent='⏸'):(au.pause(),pl.textContent='▶'); }; au.onended=()=>pl.textContent='▶'; }
+if(au&&pl){ pl.onclick=()=>{ au.paused?(au.play(),pl.textContent='⏸'):(au.pause(),pl.textContent='▶'); }; au.onended=()=>pl.textContent='▶'; }
 
 if(!rec){
   const alvo=new Date(F.data).getTime();
