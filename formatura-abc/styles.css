@@ -128,3 +128,15 @@ footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem
 .debug a{color:#9fd3ff;margin-left:8px}
 @media (max-width:420px){.ticket dl{grid-template-columns:repeat(2,auto)}.two{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- passaporte (questionário) ---------- */
+.fhead{text-align:center;padding:max(20px,env(safe-area-inset-top,0px)) 16px 8px;max-width:560px;margin:0 auto}
+.fhead h1{font-size:clamp(2.4rem,12vw,4rem);margin:10px 0 8px;color:#fff;text-shadow:0 3px 0 var(--pink)}
+.stamps{display:flex;gap:8px;justify-content:center;list-style:none;padding:0;margin:18px 0 6px}
+.stamps li span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px dashed var(--line);font-family:var(--sign);color:var(--muted);font-size:1rem}
+.stamps li.now span{border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 14px #ffd23f66}
+.stamps li.done span{background:var(--pink);border:2px solid var(--pink);color:#fff;transform:rotate(-8deg)}
+.fstep{margin-top:14px}
+.fstep h2{margin-bottom:6px}
+.req{color:var(--pink)}
+.err{color:#ffb4c8;font-weight:800;min-height:1.2em;margin:12px 0 0}

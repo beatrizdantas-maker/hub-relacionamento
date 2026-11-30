@@ -5,11 +5,13 @@ const root = __dirname, dist = path.join(root, 'dist');
 const festa = JSON.parse(fs.readFileSync(path.join(root, 'festa.json'), 'utf8'));
 const criancas = JSON.parse(fs.readFileSync(path.join(root, 'criancas.json'), 'utf8'));
 const tpl = fs.readFileSync(path.join(root, 'template.html'), 'utf8');
+const tplFicha = fs.readFileSync(path.join(root, 'template-ficha.html'), 'utf8');
 const IMG = /\.(jpe?g|png|webp|gif)$/i;
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 fs.copyFileSync(path.join(root, 'styles.css'), path.join(dist, 'styles.css'));
 fs.copyFileSync(path.join(root, 'app.js'), path.join(dist, 'app.js'));
+fs.copyFileSync(path.join(root, 'ficha.js'), path.join(dist, 'ficha.js'));
 for (const c of criancas) {
   const out = path.join(dist, c.slug);
   fs.mkdirSync(out, { recursive: true });
@@ -24,6 +26,11 @@ for (const c of criancas) {
   const html = tpl.replace('__TITLE__', `${c.nome} · ${festa.titulo}`)
                   .replace('__DATA__', JSON.stringify(data).replace(/</g, '\\u003c'));
   fs.writeFileSync(path.join(out, 'index.html'), html);
+  // questionario dos pais (link separado: .../<slug>/ficha/)
+  fs.mkdirSync(path.join(out, 'ficha'), { recursive: true });
+  fs.writeFileSync(path.join(out, 'ficha', 'index.html'),
+    tplFicha.replace('__TITLE__', `Passaporte de ${c.nome} · Dream Park`)
+            .replace('__DATA__', JSON.stringify({ festa, crianca: { slug: c.slug, nome: c.nome, emoji: c.emoji } }).replace(/</g, '\\u003c')));
   console.log(`✔ dist/${c.slug}/  (${fotos.length} foto(s))`);
 }
 fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Formatura do ABC</title><p style="font-family:sans-serif;padding:2rem">Use o link exclusivo enviado à sua família 💛</p>');
