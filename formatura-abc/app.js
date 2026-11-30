@@ -49,7 +49,7 @@ const hero = `
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
   ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#cinema">Cinema</a><a href="#carta">Carta</a><a href="#visitas">Livro de visitas</a><a href="#futuro">Futuro</a>'
-  : '<a href="#cinema">Cinema</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a><a href="#entrada">Reservar</a>'}</nav>`;
+  : '<a href="#cinema">Cinema</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
 <section id="musica"><h2>A música da ${esc(C.nome)}</h2>
@@ -93,16 +93,6 @@ const convite = `
     </div>
   </section>
   ${player}
-  <section id="entrada"><h2>Reserve sua entrada</h2>
-    <form class="card" id="rsvp">
-      <label for="familia">Seu nome</label><input id="familia" name="familia" required>
-      <div class="two"><div><label for="adultos">Adultos</label><input id="adultos" type="number" name="adultos" min="0" value="2"></div>
-      <div><label for="criancas">Crianças</label><input id="criancas" type="number" name="criancas" min="0" value="0"></div></div>
-      <label for="restricoes">Alergias ou restrições alimentares</label><textarea id="restricoes" name="restricoes" rows="2"></textarea>
-      <label class="chk" for="imagem"><input id="imagem" type="checkbox" name="imagem" required> Autorizo o uso da imagem da ${esc(C.nome)} nas fotos e vídeos privados desta página.</label>
-      <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">Confirmar presença</button></div>
-      <div id="rsvpOk"></div><p class="priv">Os dados ficam privados e são vistos só pela família.</p>
-    </form></section>
 </div>`;
 
 // ---------- Recordações ----------
@@ -146,10 +136,6 @@ if(!rec){
     const en=new Date(D.getTime()+3*36e5),g=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,'');
     const ics=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:Formatura do ABC - Dream Park - ${C.nome}\nDTSTART:${g(D)}\nDTEND:${g(en)}\nLOCATION:${F.local} - ${F.endereco}\nEND:VEVENT\nEND:VCALENDAR`;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='dream-park.ics';a.click();};
-  $('#rsvp').onsubmit=e=>{e.preventDefault();
-    const d=Object.fromEntries(new FormData(e.target));d.em=new Date().toISOString();
-    const l=store.get('rsvp',[]);l.push(d);store.set('rsvp',l);
-    $('#rsvpOk').innerHTML=`<div class="ok">Entrada reservada! Obrigado, ${esc(d.familia)}. Nos vemos no parque.<br><small>(Protótipo: salvo só neste aparelho.)</small></div>`;e.target.reset();};
 }else{
   const renderMsgs=()=>{const m=store.get('msgs',[]);
     $('#msgs').innerHTML=m.length?m.slice().reverse().map(x=>`<div class="msg"><b>${esc(x.nome)}</b><br>${esc(x.texto)}</div>`).join(''):'<p class="priv">Seja o primeiro a assinar o livro de visitas.</p>';};
