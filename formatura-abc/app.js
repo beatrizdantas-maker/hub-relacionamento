@@ -8,7 +8,8 @@ const store = {
   set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}
 };
 function fase(){
-  const q = new URLSearchParams(location.search).get('fase');
+  let q = new URLSearchParams(location.search).get('fase');
+  try{ q = q || sessionStorage.getItem('fase'); }catch(e){}
   if(q==='convite'||q==='recordacoes') return q;
   const fim = new Date(F.data); fim.setDate(fim.getDate()+1); fim.setHours(0,0,0,0);
   return new Date() >= fim ? 'recordacoes' : 'convite';
@@ -100,7 +101,8 @@ const recordacoes = `
 </div>`;
 
 $('#app').innerHTML = hero + (rec ? recordacoes : convite);
-$('#debug').innerHTML = `Fase: <b>${f}</b> <a href="?fase=convite">convite</a><a href="?fase=recordacoes">recordações</a>`;
+$('#debug').innerHTML = `Ver: <a href="#" data-f="convite">${f==='convite'?'<b>convite</b>':'convite'}</a><a href="#" data-f="recordacoes">${f==='recordacoes'?'<b>recordações</b>':'recordações'}</a>`;
+$('#debug').onclick = e=>{ const a=e.target.closest('a[data-f]'); if(!a) return; e.preventDefault(); try{sessionStorage.setItem('fase',a.dataset.f)}catch(x){} location.reload(); };
 
 // carrossel do hero
 const slides=[...document.querySelectorAll('.slide')], dots=[...document.querySelectorAll('.dots i')];
