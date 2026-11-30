@@ -30,7 +30,7 @@ for (const c of criancas) {
   // questionario dos pais (link separado: .../<slug>/ficha/)
   fs.mkdirSync(path.join(out, 'ficha'), { recursive: true });
   fs.writeFileSync(path.join(out, 'ficha', 'index.html'),
-    tplFicha.replace('__TITLE__', `Passaporte de ${c.nome} · Dream Park`)
+    tplFicha.replace('__TITLE__', `Surpresas para ${c.nome} · Dream Park`)
             .replace('__DATA__', JSON.stringify({ festa, crianca: { slug: c.slug, nome: c.nome, emoji: c.emoji } }).replace(/</g, '\\u003c')));
   console.log(`✔ dist/${c.slug}/  (${fotos.length} foto(s))`);
 }

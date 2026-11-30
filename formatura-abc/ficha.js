@@ -10,7 +10,7 @@ const store = {
 
 // tipo: t = linha curta, a = texto longo
 const STEPS = [
-  {titulo:'Quem é o visitante', campos:[
+  {titulo:'Quem é a criança', campos:[
     {id:'nome_completo', t:'t', req:1, q:'Nome completo da criança'},
     {id:'apelidos', t:'t', q:'Como vocês chamam a criança no dia a dia? (apelidos carinhosos)'},
     {id:'significado_nome', t:'a', q:'Qual é o significado do nome, se souber?'},
@@ -49,9 +49,9 @@ function stamps(){
 }
 function head(){
   return `<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
-  <span class="tag" style="margin-top:14px">Passaporte do visitante</span>
+  <span class="tag" style="margin-top:14px">Surpresas das professoras</span>
   <h1>${esc(C.nome)}</h1>
-  <p class="sub">Cada resposta vira um carimbo no passaporte e nos ajuda a preparar surpresas e lembranças da festa. Responda no seu tempo: tudo é salvo neste aparelho enquanto você escreve.</p></header>`;
+  <p class="sub">As professoras estão preparando surpresas para ${esc(C.nome)} e querem conhecer a criança por quem mais a conhece: vocês. Responda no seu tempo; tudo é salvo neste aparelho enquanto você escreve.</p></header>`;
 }
 function field(c){
   const v = esc(data[c.id]||'');
@@ -67,7 +67,7 @@ function render(){
   <form class="card fstep" id="f" novalidate>
     <h2>${esc(s.titulo)}</h2>
     ${s.campos.map(field).join('')}
-    ${s.final?`<label class="chk" for="ok"><input id="ok" type="checkbox" ${data._ok?'checked':''}> Autorizo a organização da festa a usar estas respostas, de forma privada, para preparar lembranças personalizadas para ${esc(C.nome)}.</label>`:''}
+    ${s.final?`<label class="chk" for="ok"><input id="ok" type="checkbox" ${data._ok?'checked':''}> Autorizo as professoras e a organização da festa a usar estas respostas, de forma privada, para preparar surpresas e lembranças para ${esc(C.nome)}.</label>`:''}
     <p class="err" id="err" role="alert"></p>
     <div class="row">${step>0?'<button class="btn alt" type="button" id="back">Voltar</button>':''}
       <button class="btn" type="submit">${s.final?'Enviar passaporte':'Próximo carimbo'}</button></div>
@@ -105,7 +105,7 @@ function thanks(){
   $('#app').innerHTML = `${head().replace(/<p class="sub">.*?<\/p>/s,'')}<div class="wrap">
   <ol class="stamps">${STEPS.map(()=>'<li class="done"><span>★</span></li>').join('')}</ol>
   <section class="card" style="text-align:center"><h2>Passaporte carimbado!</h2>
-    <p>Obrigado, ${esc(concluida.respondente||'família')}. As respostas sobre ${esc(C.nome)} chegaram até nós.</p>
+    <p>Obrigado, ${esc(concluida.respondente||'família')}. As respostas sobre ${esc(C.nome)} chegaram às professoras.</p>
     ${F.fichaEndpoint?'':'<p class="priv">(Protótipo: salvo só neste aparelho, ainda sem banco de dados.)</p>'}
     <div class="row"><button class="btn alt" id="refazer" type="button">Editar respostas</button></div></section></div>`;
   $('#refazer').onclick=()=>{ try{localStorage.removeItem(KEY+'enviada')}catch(e){} location.reload(); };
