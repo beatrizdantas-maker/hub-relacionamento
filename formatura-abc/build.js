@@ -12,6 +12,7 @@ fs.mkdirSync(dist, { recursive: true });
 fs.copyFileSync(path.join(root, 'styles.css'), path.join(dist, 'styles.css'));
 fs.copyFileSync(path.join(root, 'app.js'), path.join(dist, 'app.js'));
 fs.copyFileSync(path.join(root, 'ficha.js'), path.join(dist, 'ficha.js'));
+fs.copyFileSync(path.join(root, 'vercel.json'), path.join(dist, 'vercel.json'));
 for (const c of criancas) {
   const out = path.join(dist, c.slug);
   fs.mkdirSync(out, { recursive: true });
