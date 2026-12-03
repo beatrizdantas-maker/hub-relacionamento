@@ -75,7 +75,7 @@ const programacao = !(F.eventos||[]).length ? '' : `<section id="programacao"><h
 const convite = `
 <div class="wrap">
   <section class="invline"><p class="big">${esc((F.convite||{}).titulo||'')}</p><p>${esc((F.convite||{}).texto||'')}</p></section>
-  <section class="gate"><small>Os portões abrem em</small><div class="count" id="count"></div></section>
+  <section class="gate"><small>${esc((F.contagem||{}).rotulo||'Os portões abrem em')}</small><div class="count" id="count"></div></section>
   ${cinema('Cinema do parque')}
   ${programacao}
   <section id="ingresso"><h2>Seu ingresso</h2>
@@ -135,7 +135,7 @@ if(slides.length>1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
 }
 
 if(!rec){
-  const alvo=D.getTime();
+  const alvo=new Date((F.contagem||{}).quando||F.data).getTime();
   const tick=()=>{const d=Math.max(0,alvo-Date.now()),dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5),mm=Math.floor(d%36e5/6e4);
     $('#count').innerHTML=[['dias',dd],['horas',hh],['min',mm]].map(([l,v])=>`<div><strong>${v}</strong><span>${l}</span></div>`).join('');};
   tick(); setInterval(tick,30000);
