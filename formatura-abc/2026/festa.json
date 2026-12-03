@@ -43,5 +43,8 @@
   "contagem": {
     "quando": "2026-12-10T19:30:00-03:00",
     "rotulo": "A Noite das Estrelas começa em"
-  }
+  },
+  "questionarioAlias": [
+    "2027"
+  ]
 }
