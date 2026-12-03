@@ -49,8 +49,8 @@ const hero = `
   ${bulbs()}
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
-  ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#cinema">Cinema</a><a href="#carta">Carta</a><a href="#visitas">Livro de visitas</a><a href="#futuro">Futuro</a>'
-  : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a>'}</nav>`;
+  ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#cinema">Cinema</a><a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#futuro">Futuro</a>'
+  : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a><a href="#mensagens">Mensagens</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
 <section id="musica"><h2>A música da ${esc(C.nome)}</h2>
@@ -70,6 +70,15 @@ const programacao = !(F.eventos||[]).length ? '' : `<section id="programacao"><h
   <div class="prog">${F.eventos.map(e=>{const q=parte(e.quando);return `<article class="evt ${esc(e.cor||'pink')}${e.destaque?' main':''}">
     <div class="when"><b>${q.d}</b><span>${q.m}</span><em>${esc(q.sem)}</em></div>
     <div class="what"><h3>${esc(e.titulo)}</h3>${e.sub?`<p class="s">${esc(e.sub)}</p>`:''}<p>${esc(e.texto)}</p><p class="h">às ${q.h}</p></div></article>`}).join('')}</div></section>`;
+
+const msgSec = `<section id="mensagens"><h2>Deixe uma mensagem para ${esc(C.nome)}</h2>
+  <form class="card" id="fmMsg"><label for="mnome">Seu nome</label><input id="mnome" name="nome" maxlength="80" required autocomplete="name">
+  <label for="mtexto">Sua mensagem</label><textarea id="mtexto" name="texto" rows="4" maxlength="600" required></textarea>
+  <input type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+  <p class="err" id="merr" role="alert"></p><p class="okmsg" id="mok" role="status"></p>
+  <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">Enviar mensagem</button></div>
+  <p class="priv">A mensagem aparece aqui depois que a Escola aprovar.</p></form>
+  <div id="msgs" style="margin-top:14px"></div></section>`;
 
 // ---------- Convite ----------
 const convite = `
@@ -99,6 +108,7 @@ const convite = `
       <a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Venha para o Baile de Formatura do ABC da '+C.nome+'! '+location.href)}">Compartilhar</a>
     </div>
   </section>
+  ${msgSec}
   ${player}
 </div>`;
 
@@ -114,11 +124,7 @@ const recordacoes = `
   ${player}
   ${cinema('Relembre o convite')}
   <section id="carta"><h2>Palavras da professora</h2><div class="letter">${esc(C.recado||('Em breve, uma mensagem especial da professora para '+C.nome+'.'))}</div></section>
-  <section id="visitas"><h2>Livro de visitas</h2>
-    <form class="card" id="fmMsg"><label for="nome">Seu nome</label><input id="nome" name="nome" required>
-    <label for="texto">Mensagem para ${esc(C.nome)}</label><textarea id="texto" name="texto" rows="3" required></textarea>
-    <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">Assinar o livro</button></div></form>
-    <div id="msgs" style="margin-top:14px"></div></section>
+  ${msgSec}
   <section id="futuro" class="future"><h2>Ingresso para o futuro</h2>
     <div class="ticket"><div class="main"><small>Cápsula do tempo</small><h3>${esc(C.nome)}</h3>
       <p class="ev">Válido no 18º aniversário</p><p class="where">Mensagens guardadas com carinho para serem abertas no futuro.</p></div>
@@ -143,6 +149,38 @@ document.querySelectorAll('.photo-hero .slide').forEach((slide,i)=>{
 $('#debug').innerHTML = `Ver: <a href="#" data-f="convite">${f==='convite'?'<b>convite</b>':'convite'}</a><a href="#" data-f="recordacoes">${f==='recordacoes'?'<b>recordações</b>':'recordações'}</a>`;
 $('#debug').onclick = e=>{ const a=e.target.closest('a[data-f]'); if(!a) return; e.preventDefault(); try{sessionStorage.setItem('fase',a.dataset.f)}catch(x){} location.reload(); };
 
+// ---------- mensagens para a criança (aparecem só depois de aprovadas na área admin) ----------
+const SB = F.supabase && F.supabase.url && F.supabase.anonKey ? F.supabase : null;
+const HD = SB ? {apikey:SB.anonKey, Authorization:'Bearer '+SB.anonKey} : null;
+async function listarMsgs(){
+  let m=[];
+  if(SB){ try{ const r=await fetch(`${SB.url}/rest/v1/mensagens_crianca?select=nome,texto,criado_em&ano=eq.${F.ano}&crianca_slug=eq.${encodeURIComponent(C.slug)}&aprovada=eq.true&order=criado_em.desc&limit=100`,{headers:HD}); if(r.ok) m=await r.json(); }catch(e){} }
+  else m=store.get('msgs',[]).slice().reverse();
+  $('#msgs').innerHTML = m.length ? m.map(x=>`<div class="msg"><b>${esc(x.nome)}</b><br>${esc(x.texto)}</div>`).join('') : '<p class="priv">Seja a primeira pessoa a deixar uma mensagem.</p>';
+}
+listarMsgs();
+$('#fmMsg').onsubmit = async e=>{
+  e.preventDefault(); const fd=Object.fromEntries(new FormData(e.target)); const err=$('#merr'), ok=$('#mok'); err.textContent=''; ok.textContent='';
+  if(fd.site) return;
+  const nome=(fd.nome||'').trim(), texto=(fd.texto||'').trim();
+  if(!nome||!texto){ err.textContent='Preencha seu nome e a mensagem.'; return; }
+  let ult=0; try{ ult=+localStorage.getItem(KEY+'ult')||0; }catch(x){}
+  if(Date.now()-ult<20000){ err.textContent='Aguarde alguns segundos para enviar outra mensagem.'; return; }
+  const btn=e.target.querySelector('button[type=submit]'); btn.disabled=true;
+  try{
+    if(SB){
+      const r=await fetch(SB.url+'/rest/v1/mensagens_crianca',{method:'POST',headers:{...HD,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ano:F.ano,crianca_slug:C.slug,nome,texto})});
+      if(!r.ok) throw new Error('http '+r.status);
+      ok.textContent='Mensagem enviada! Ela aparece aqui depois que a Escola aprovar.';
+    } else {
+      const m=store.get('msgs',[]); m.push({nome,texto}); store.set('msgs',m); listarMsgs();
+      ok.textContent='Mensagem salva (modo demonstração).';
+    }
+    e.target.reset(); try{ localStorage.setItem(KEY+'ult',String(Date.now())); }catch(x){}
+  }catch(x){ err.textContent='Não conseguimos enviar agora. Tente de novo em instantes.'; }
+  btn.disabled=false;
+};
+
 const slides=[...document.querySelectorAll('.slide')], dots=[...document.querySelectorAll('.dots i')];
 if(slides.length>1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   let i=0; setInterval(()=>{ slides[i].classList.remove('on'); dots[i].classList.remove('on'); i=(i+1)%slides.length; slides[i].classList.add('on'); dots[i].classList.add('on'); },4500);
@@ -158,10 +196,6 @@ if(!rec){
     const ics=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${F.evento||'Formatura do ABC'} - ${C.nome}\nDTSTART:${g(D)}\nDTEND:${g(en)}\nLOCATION:${F.local}${F.endereco?' - '+F.endereco:''}\nEND:VEVENT\nEND:VCALENDAR`;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='dream-park.ics';a.click();};
 }else{
-  const renderMsgs=()=>{const m=store.get('msgs',[]);
-    $('#msgs').innerHTML=m.length?m.slice().reverse().map(x=>`<div class="msg"><b>${esc(x.nome)}</b><br>${esc(x.texto)}</div>`).join(''):'<p class="priv">Seja o primeiro a assinar o livro de visitas.</p>';};
-  renderMsgs();
-  $('#fmMsg').onsubmit=e=>{e.preventDefault();const m=store.get('msgs',[]);m.push(Object.fromEntries(new FormData(e.target)));store.set('msgs',m);e.target.reset();renderMsgs();};
   $('#up').onchange=e=>{[...e.target.files].forEach(file=>{const u=URL.createObjectURL(file);const el=document.createElement('div');el.className='tile';
     el.innerHTML=file.type.startsWith('video')?`<video src="${u}" controls playsinline></video>`:`<img src="${u}" alt="Foto enviada">`;$('#mural').prepend(el);});};
 }

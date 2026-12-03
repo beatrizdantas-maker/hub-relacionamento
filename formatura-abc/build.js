@@ -26,7 +26,7 @@ for (const ano of anos) {
       fs.mkdirSync(path.join(out, 'fotos'), { recursive: true });
       for (const f of fotos) fs.copyFileSync(path.join(src, f), path.join(out, 'fotos', f));
     }
-    const data = { festa, crianca: { ...c, fotos: fotos.map(f => 'fotos/' + f) } };
+    const data = { festa: { ...festa, ano: Number(ano) }, crianca: { ...c, fotos: fotos.map(f => 'fotos/' + f) } };
     fs.writeFileSync(path.join(out, 'index.html'),
       tpl.replace('__TITLE__', `${c.nome} · ${festa.tema || festa.titulo}`).replace('__DATA__', safe(data)));
     console.log(`✔ dist/${ano}/${c.slug}/  (${fotos.length} foto(s))`);
