@@ -13,3 +13,13 @@ Para usar www.abcdaunica.com.br:
 
 Alternativas: Cloudflare Pages ("Direct Upload") ou o painel da hospedagem do dominio.
 OBS: ainda ha dados de exemplo (criancas Sofia e Miguel, fotos de silhueta, data ficticia).
+
+----------------------------------------------------------------
+PUBLICAR PELO GITHUB PAGES (publicacao automatica)
+  1. Leve a branch claude/pensive-ramanujan-o3c731 para a main (Pull request > Merge).
+  2. GitHub > Settings > Pages > Source: "GitHub Actions".
+  3. (se preciso) Actions > "Publicar site ABC" > Run workflow.
+  4. Endereco: https://beatrizdantas-maker.github.io/hub-relacionamento/  -> ATENCAO: ver nota abaixo.
+  5. Dominio proprio: Settings > Pages > Custom domain = www.abcdaunica.com.br
+     DNS no Registro.br:  CNAME  www  ->  beatrizdantas-maker.github.io
+     (sem dominio proprio o site fica em subpasta e os caminhos /styles.css quebram)
