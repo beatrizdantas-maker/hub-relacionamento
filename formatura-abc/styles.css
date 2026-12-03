@@ -171,4 +171,4 @@ footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem
 
 /* ---------- logo da escola ---------- */
 .marca{display:flex;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 16px 8px}
-.marca img{display:block;width:56px;height:56px;border-radius:50%;border:2px solid var(--yellow);box-shadow:0 0 14px #ffd23f88,0 0 0 4px #ffffff14}
+.marca img{display:block;height:84px;width:auto;filter:drop-shadow(0 2px 8px #0008)}
