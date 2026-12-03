@@ -33,29 +33,16 @@ const wheel = (()=>{
 
 // ---------- Hero ----------
 const fotos6 = C.fotos.slice(0,6);
-const tit = String(F.subtitulo||'Doutores do ABC 2026'); const mAno = tit.match(/^(.*?)\s*(\d{4})$/); const titTxt = mAno?mAno[1]:tit, titAno = mAno?mAno[2]:'';
-const park = `<svg class="park" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fe0"/><stop offset=".55" stop-color="#8fc0ff"/><stop offset="1" stop-color="#d9c6ff"/></linearGradient></defs>
-<rect width="400" height="300" fill="url(#sky)"/>
-<g fill="#fff" opacity=".85"><ellipse cx="300" cy="70" rx="46" ry="12"/><ellipse cx="325" cy="62" rx="30" ry="12"/><ellipse cx="70" cy="120" rx="40" ry="10"/><ellipse cx="92" cy="113" rx="26" ry="10"/></g>
-<g class="fw" fill="none" stroke="#fff" stroke-width="2" opacity=".9"><circle cx="70" cy="150" r="55"/><circle cx="70" cy="150" r="30"/><path d="M70 95V205M15 150H125M31 111L109 189M109 111L31 189"/><path d="M70 150L40 270M70 150L100 270" stroke-width="3"/></g>
-<g fill="#ff4fa3" stroke="#d63384"><circle cx="70" cy="95" r="6"/><circle cx="125" cy="150" r="6" fill="#ffd23f"/><circle cx="70" cy="205" r="6"/><circle cx="15" cy="150" r="6" fill="#ffd23f"/><circle cx="109" cy="111" r="6" fill="#2ee6c5"/><circle cx="109" cy="189" r="6" fill="#5b8cff"/><circle cx="31" cy="189" r="6" fill="#2ee6c5"/><circle cx="31" cy="111" r="6" fill="#5b8cff"/></g>
-<path d="M240 270 C250 180 290 160 320 215 C345 255 360 120 400 150" fill="none" stroke="#e8415b" stroke-width="5"/><path d="M240 270 C250 190 290 175 320 228 C345 262 360 135 400 165" fill="none" stroke="#2b3f9e" stroke-width="3" opacity=".8"/>
-<path d="M0 262 Q120 236 220 258 T400 250 V300 H0Z" fill="#3f9d4e"/><path d="M0 280 Q140 262 260 276 T400 270 V300 H0Z" fill="#2f8a43"/>
-<g fill="#ffd23f"><path d="M0 0H400V4H0z" opacity="0"/></g></svg>
-<svg class="bunting" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 8Q100 40 205 8T410 8" fill="none" stroke="#fff" stroke-width="1.5"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const x=-2+i*35, y=8+Math.sin(i*0.55)*0+ (22*Math.sin(Math.PI*((x+5)/205%1)))*0; const c=['#ffd23f','#e8415b','#2b5fe0','#ffd23f','#2ee6c5'][i%5]; return `<path d="M${x} ${14+Math.abs(Math.sin(x/205*Math.PI))*8} l14 0 l-7 22z" fill="${c}"/>`}).join('')}</svg>`;
 const hero = `
 <header class="photo-hero" style="--c:${C.cor}">
-  ${park}
-  <div class="moldura" role="img" aria-label="${esc(C.nome)} — ${esc(F.subtitulo||'')}">
-    <div class="tw l"><i></i><b>★</b></div><div class="tw r"><i></i><b>★</b></div>
-    <div class="placa"><img src="../../logo.png" alt="UNICA Master"></div>
-    <div class="titulo"><span class="t1">${esc(titTxt)}</span></div>
-    ${titAno?`<div class="ano"><i>★</i><b>${esc(titAno)}</b><i>★</i></div>`:''}
-    <div class="ring"><div class="ph">${fotos6.length
-      ? fotos6.map((p,i)=>`<div class="slide${i===0?' on':''}" style="background-image:url('${esc(p)}')"></div>`).join('')
-      : `<div class="emojiBg">${C.emoji}</div>`}</div></div>
-    <div class="nome" style="--n:${Math.max(6,C.nome.length)}"><b>★</b><span>${esc(C.nome)}</span><b>★</b></div>
+  <div class="palco" role="img" aria-label="${esc(C.nome)} — ${esc(F.subtitulo||'Doutores do ABC')}">
+    <div class="stage">
+      <div class="ph">${fotos6.length
+        ? fotos6.map((p,i)=>`<div class="slide${i===0?' on':''}" style="background-image:url('${esc(p)}')"></div>`).join('')
+        : `<div class="emojiBg">${C.emoji}</div>`}</div>
+      <img class="art" src="../../moldura.webp" alt="" aria-hidden="true">
+      <div class="nome" style="--n:${Math.max(6,C.nome.length)}"><span>${esc(C.nome)}</span></div>
+    </div>
   </div>
   <div class="txt">
     <span class="tag">${rec?'Obrigado por visitar o parque':'Ingresso exclusivo'}</span>
