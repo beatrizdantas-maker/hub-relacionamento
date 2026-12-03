@@ -77,7 +77,7 @@ const msgSec = `<section id="mensagens"><h2>Deixe uma mensagem para ${esc(C.nome
   <input type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <p class="err" id="merr" role="alert"></p><p class="okmsg" id="mok" role="status"></p>
   <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">Enviar mensagem</button></div>
-  <p class="priv">Seu recado passa por uma verificação automática e, estando tudo bem, aparece aqui na hora.</p></form>
+  <p class="priv">Seu recado aparece aqui na hora. Por segurança, não use links, e-mails ou telefones.</p></form>
   <div id="msgs" style="margin-top:14px"></div></section>`;
 
 // ---------- Convite ----------

@@ -26,19 +26,19 @@ async function acaoMsg(id,metodo,corpo){
 }
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
 const abas = () => { const pend=msgs.filter(m=>m.status==='revisao').length;
-  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(pend?` (${pend} para revisar)`:'')]].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')]].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
 function viewMsgs(){
   const pend=msgs.filter(m=>m.status==='revisao'), rec=msgs.filter(m=>m.status==='recusada'), ap=msgs.filter(m=>m.status==='publicada');
-  const item=m=>`<li class="msgitem"><div class="msgtop"><b>${esc(nomeDe(m.crianca_slug))}</b> <span class="pill ${m.aprovada?'ok':''}">${m.status==='publicada'?'Publicada':m.status==='recusada'?'Recusada pela verificação':'Para revisar'}</span> <span class="priv">${fmt(m.criado_em)}</span></div>
+  const item=m=>`<li class="msgitem"><div class="msgtop"><b>${esc(nomeDe(m.crianca_slug))}</b> <span class="pill ${m.aprovada?'ok':''}">${m.status==='publicada'?'Publicada':'Oculta'}</span> <span class="priv">${fmt(m.criado_em)}</span></div>
     <p class="msgtxt"><b>${esc(m.nome)}:</b> ${esc(m.texto)}</p>${m.motivo&&m.status!=='publicada'?`<p class="priv">Motivo: ${esc(m.motivo)}</p>`:''}
     <div class="row" style="justify-content:flex-start">${m.aprovada?`<button class="btn alt" type="button" data-oc="${esc(m.id)}">Ocultar</button>`:`<button class="btn" type="button" data-ap="${esc(m.id)}">Aprovar</button>`}<button class="btn alt" type="button" data-del="${esc(m.id)}">Apagar</button></div></li>`;
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
   <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Mensagens ${F.ano}</h1></header>
   <div class="wrap">${abas()}
   ${SB?'':'<p class="card demo">Modo demonstração: as mensagens só existem com o banco de dados ligado.</p>'}
-  <section class="card sum"><div class="big"><b>${pend.length}</b> para revisar <span>(${ap.length} publicadas · ${rec.length} recusadas)</span></div>
-    <p class="priv">As mensagens passam por uma verificação automática e as aprovadas já aparecem na página. Aqui ficam só as que a verificação recusou ou não teve certeza.</p></section>
-  <ul class="alist">${msgs.length?[...pend,...rec,...ap].map(item).join(''):'<li class="priv" style="padding:14px">Nenhuma mensagem ainda.</li>'}</ul></div>`;
+  <section class="card sum"><div class="big"><b>${ap.length}</b> publicadas <span>(${pend.length+rec.length} ocultas)</span></div>
+    <p class="priv">As mensagens aparecem na página da criança assim que são enviadas. Aqui você pode ocultar ou apagar qualquer uma.</p></section>
+  <ul class="alist">${msgs.length?[...ap,...pend,...rec].map(item).join(''):'<li class="priv" style="padding:14px">Nenhuma mensagem ainda.</li>'}</ul></div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;view();});
   document.querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>acaoMsg(b.dataset.ap,'PATCH',{aprovada:true,status:'publicada'}));
   document.querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>acaoMsg(b.dataset.oc,'PATCH',{aprovada:false,status:'revisao'}));
