@@ -18,7 +18,7 @@ let data = sel ? store.get('draft:'+sel,{}) : {};
 
 function head(nome){
   return `<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
-  <span class="tag" style="margin-top:14px">Surpresas da Escola</span>
+  <span class="tag" style="margin-top:14px">Surpresas da Escola para o ABC 2026</span>
   <h1>${nome?esc(nome):'Conte sobre seu filho'}</h1>
   <p class="sub">A Escola está preparando surpresas para as crianças e quer conhecê-las por quem mais as conhece: vocês. Responda no seu tempo; tudo é salvo neste aparelho enquanto você escreve.</p></header>`;
 }
