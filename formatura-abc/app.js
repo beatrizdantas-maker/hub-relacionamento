@@ -106,7 +106,7 @@ const recordacoes = `
   <section id="album"><h2>Álbum do parque</h2>${uploader}<div class="album" id="mural">${album}</div></section>
   ${player}
   ${cinema('Relembre o convite')}
-  <section id="carta"><h2>Palavras da professora</h2><div class="letter">${esc(C.recado)}</div></section>
+  <section id="carta"><h2>Palavras da professora</h2><div class="letter">${esc(C.recado||('Em breve, uma mensagem especial da professora para '+C.nome+'.'))}</div></section>
   <section id="visitas"><h2>Livro de visitas</h2>
     <form class="card" id="fmMsg"><label for="nome">Seu nome</label><input id="nome" name="nome" required>
     <label for="texto">Mensagem para ${esc(C.nome)}</label><textarea id="texto" name="texto" rows="3" required></textarea>
