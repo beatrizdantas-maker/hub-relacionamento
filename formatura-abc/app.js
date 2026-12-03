@@ -16,10 +16,11 @@ function fase(){
 }
 const f = fase(), rec = f==='recordacoes';
 const D = new Date(F.data);
-const dia = D.getDate(), mes = D.toLocaleDateString('pt-BR',{month:'short'}).replace('.','').toUpperCase();
-const semana = D.toLocaleDateString('pt-BR',{weekday:'long'});
-const hora = D.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-const ano = D.getFullYear();
+const MESES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const parte = s => ({d:+s.slice(8,10), m:MESES[+s.slice(5,7)-1], h:s.slice(11,16).replace(/^0/,'').replace(':','h').replace(/h00$/,'h'), sem:new Date(s.slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long'}).split('-')[0]});
+const PD = parte(F.data);
+const dia = PD.d, mes = PD.m, semana = PD.sem, hora = PD.h;
+const ano = +F.data.slice(0,4);
 const bulbs = (cls='') => `<div class="bulbs ${cls}" aria-hidden="true"></div><div class="bulbs b2 ${cls}" aria-hidden="true"></div>`;
 
 // roda-gigante decorativa
@@ -49,7 +50,7 @@ const hero = `
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
   ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#cinema">Cinema</a><a href="#carta">Carta</a><a href="#visitas">Livro de visitas</a><a href="#futuro">Futuro</a>'
-  : '<a href="#cinema">Cinema</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a>'}</nav>`;
+  : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
 <section id="musica"><h2>A música da ${esc(C.nome)}</h2>
@@ -65,31 +66,37 @@ const cinema = (titulo)=>`<section id="cinema"><h2>${titulo}</h2>
 
 const uploader = `<label class="dropzone" for="up">Tirou fotos ou vídeos? Envie para o álbum<small>Protótipo: a foto fica só no seu aparelho.</small></label><input type="file" id="up" accept="image/*,video/*" multiple hidden>`;
 
+const programacao = !(F.eventos||[]).length ? '' : `<section id="programacao"><h2>Programação do ABC</h2>
+  <div class="prog">${F.eventos.map(e=>{const q=parte(e.quando);return `<article class="evt ${esc(e.cor||'pink')}${e.destaque?' main':''}">
+    <div class="when"><b>${q.d}</b><span>${q.m}</span><em>${esc(q.sem)}</em></div>
+    <div class="what"><h3>${esc(e.titulo)}</h3>${e.sub?`<p class="s">${esc(e.sub)}</p>`:''}<p>${esc(e.texto)}</p><p class="h">às ${q.h}</p></div></article>`}).join('')}</div></section>`;
+
 // ---------- Convite ----------
 const convite = `
 <div class="wrap">
+  <section class="invline"><p class="big">${esc((F.convite||{}).titulo||'')}</p><p>${esc((F.convite||{}).texto||'')}</p></section>
   <section class="gate"><small>Os portões abrem em</small><div class="count" id="count"></div></section>
   ${cinema('Cinema do parque')}
+  ${programacao}
   <section id="ingresso"><h2>Seu ingresso</h2>
     <div class="ticket">
       <div class="main">
         <small>Admit one · Ingresso VIP</small>
         <h3>${esc(C.nome)}</h3>
-        <p class="ev">Formatura do ABC · Dream Park</p>
+        <p class="ev">${esc(F.evento||'Formatura do ABC')}${F.subtitulo?' · '+esc(F.subtitulo):''}</p>
         <dl>
           <div><dt>Data</dt><dd>${dia} ${mes}</dd></div>
           <div><dt>Portões</dt><dd>${hora}</dd></div>
           <div><dt>Dia</dt><dd>${esc(semana.split('-')[0])}</dd></div>
         </dl>
-        <p class="where"><b>${esc(F.local)}</b><br>${esc(F.endereco)}</p>
-        <p class="where" style="margin-top:6px"><b>Traje:</b> ${esc(F.dressCode)}</p>
+        <p class="where"><b>${esc(F.local)}</b>${F.endereco?'<br>'+esc(F.endereco):''}</p>
       </div>
       <div class="stub"><b>${esc(F.escola)}<br>${ano}</b><div class="bar"></div></div>
     </div>
     <div class="row">
-      <a class="btn" href="${esc(F.mapsUrl)}" target="_blank" rel="noopener">Como chegar</a>
+      ${F.mapsUrl?`<a class="btn" href="${esc(F.mapsUrl)}" target="_blank" rel="noopener">Como chegar</a>`:''}
       <a class="btn alt" id="ics" href="#">Salvar no calendário</a>
-      <a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Venha para a formatura do ABC da '+C.nome+' no Dream Park! '+location.href)}">Compartilhar</a>
+      <a class="btn alt" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Venha para o Baile de Formatura do ABC da '+C.nome+'! '+location.href)}">Compartilhar</a>
     </div>
   </section>
   ${player}
@@ -134,7 +141,7 @@ if(!rec){
   tick(); setInterval(tick,30000);
   $('#ics').onclick=e=>{e.preventDefault();
     const en=new Date(D.getTime()+3*36e5),g=d=>d.toISOString().replace(/[-:]|\.\d{3}/g,'');
-    const ics=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:Formatura do ABC - Dream Park - ${C.nome}\nDTSTART:${g(D)}\nDTEND:${g(en)}\nLOCATION:${F.local} - ${F.endereco}\nEND:VEVENT\nEND:VCALENDAR`;
+    const ics=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${F.evento||'Formatura do ABC'} - ${C.nome}\nDTSTART:${g(D)}\nDTEND:${g(en)}\nLOCATION:${F.local}${F.endereco?' - '+F.endereco:''}\nEND:VEVENT\nEND:VCALENDAR`;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='dream-park.ics';a.click();};
 }else{
   const renderMsgs=()=>{const m=store.get('msgs',[]);

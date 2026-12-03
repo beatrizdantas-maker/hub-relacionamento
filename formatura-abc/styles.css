@@ -172,3 +172,20 @@ footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem
 /* ---------- logo da escola ---------- */
 .marca{display:flex;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 16px 8px}
 .marca img{display:block;height:84px;width:auto;filter:drop-shadow(0 2px 8px #0008)}
+
+/* ---------- convite: frase da criança e programação ---------- */
+.invline{text-align:center;padding:26px 0 0}
+.invline .big{font-family:var(--sign);font-size:clamp(1.25rem,5.6vw,1.75rem);line-height:1.12;color:var(--yellow);text-shadow:0 0 16px #ff4fa388;margin:0 0 8px;text-wrap:balance}
+.invline p{margin:0 auto;max-width:480px;font-weight:700}
+.prog{display:grid;gap:14px}
+.evt{--c:var(--pink);display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;padding:14px;border-radius:18px;background:var(--glass);border:2px solid var(--c)}
+.evt.teal{--c:var(--teal)} .evt.blue{--c:var(--blue)} .evt.pink{--c:var(--pink)}
+.evt.main{background:linear-gradient(160deg,#ffd23f26,#ff4fa326);box-shadow:0 0 18px color-mix(in srgb,var(--c) 45%,transparent)}
+.evt .when{display:grid;align-content:center;justify-items:center;border-radius:12px;background:var(--c);color:var(--night);padding:8px 4px;text-align:center}
+.evt .when b{font-family:var(--sign);font-size:1.9rem;line-height:1}
+.evt .when span{font-weight:800;letter-spacing:.08em;font-size:.85rem}
+.evt .when em{font-style:normal;font-size:.7rem;font-weight:800;text-transform:uppercase;opacity:.8}
+.evt h3{font-size:1.15rem;color:#fff;margin-bottom:2px;text-wrap:balance}
+.evt .s{margin:0 0 6px;color:var(--yellow);font-weight:800}
+.evt .what p{margin:0 0 4px;color:var(--muted)}
+.evt .what .h{color:var(--ink);font-weight:800;margin:6px 0 0}

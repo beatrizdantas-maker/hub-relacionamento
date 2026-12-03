@@ -2,15 +2,42 @@
   "titulo": "Formatura do ABC",
   "escola": "Única Master",
   "turma": "1º Ano",
-  "data": "2027-12-11T16:00:00-03:00",
-  "local": "Salão de Festas (preencher)",
-  "endereco": "Rua Exemplo, 123 — Cidade/UF",
-  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rua+Exemplo+123",
-  "dressCode": "Traje de festa colorido 🎨",
+  "data": "2026-12-12T19:30:00-03:00",
+  "local": "Única Master",
+  "endereco": "",
+  "mapsUrl": "",
   "videoPoster": "",
   "tema": "Dream Park",
   "supabase": {
     "url": "https://vwindilcrajsrwfuccqb.supabase.co",
     "anonKey": "sb_publishable_Iusf11AgKmYAaaQ4q9syyQ_H2Mvb-Cm"
-  }
+  },
+  "evento": "Baile de Formatura",
+  "subtitulo": "Doutores do ABC 2026",
+  "convite": {
+    "titulo": "Uma conquista especial está sendo celebrada!",
+    "texto": "Convido você para celebrar comigo a minha festa do ABC!"
+  },
+  "eventos": [
+    {
+      "titulo": "Aula da Recordação",
+      "quando": "2026-12-09T07:30:00-03:00",
+      "texto": "Vamos reviver juntos as melhores memórias dessa nossa jornada!",
+      "cor": "teal"
+    },
+    {
+      "titulo": "Noite das Estrelas",
+      "quando": "2026-12-10T19:30:00-03:00",
+      "texto": "Um momento especial para celebrar as conquistas dessa jornada!",
+      "cor": "blue"
+    },
+    {
+      "titulo": "Baile de Formatura",
+      "sub": "Doutores do ABC 2026",
+      "quando": "2026-12-12T19:30:00-03:00",
+      "texto": "Uma celebração especial para encerrar, com alegria, esta linda etapa!",
+      "cor": "pink",
+      "destaque": true
+    }
+  ]
 }
