@@ -41,6 +41,6 @@ for (const ano of anos) {
   }
   console.log(`✔ dist/${ano}/questionario/  e  dist/${ano}/admin/  (${lista.length} criancas)`);
 }
-const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da Única</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
+const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da UNICA</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
 fs.writeFileSync(path.join(dist, 'index.html'), nada);
 for (const ano of anos) { fs.mkdirSync(path.join(dist, ano), { recursive: true }); fs.writeFileSync(path.join(dist, ano, 'index.html'), nada); }
