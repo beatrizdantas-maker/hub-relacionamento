@@ -10,7 +10,7 @@
     "recado": ""
   },
   {
-    "slug": "ana-beatriz",
+    "slug": "anabeatriz",
     "nome": "Ana Beatriz",
     "emoji": "🚀",
     "cor": "#5B8CFF",
@@ -20,7 +20,7 @@
     "recado": ""
   },
   {
-    "slug": "ana-livia",
+    "slug": "analivia",
     "nome": "Ana Lívia",
     "emoji": "🌻",
     "cor": "#2EE6C5",
@@ -30,7 +30,7 @@
     "recado": ""
   },
   {
-    "slug": "arthur-biney",
+    "slug": "arthurbiney",
     "nome": "Arthur Biney",
     "emoji": "🎠",
     "cor": "#FFD23F",
@@ -80,7 +80,7 @@
     "recado": ""
   },
   {
-    "slug": "joao-davi",
+    "slug": "joaodavi",
     "nome": "João Davi",
     "emoji": "🐬",
     "cor": "#FF4FA3",
@@ -90,7 +90,7 @@
     "recado": ""
   },
   {
-    "slug": "jose-miguel",
+    "slug": "josemiguel",
     "nome": "José Miguel",
     "emoji": "🌈",
     "cor": "#5B8CFF",
@@ -110,7 +110,7 @@
     "recado": ""
   },
   {
-    "slug": "maria-beatriz",
+    "slug": "mariabeatriz",
     "nome": "Maria Beatriz",
     "emoji": "🍭",
     "cor": "#FFD23F",
@@ -120,7 +120,7 @@
     "recado": ""
   },
   {
-    "slug": "maria-julia",
+    "slug": "mariajulia",
     "nome": "Maria Júlia",
     "emoji": "🦁",
     "cor": "#B77BFF",
@@ -130,7 +130,7 @@
     "recado": ""
   },
   {
-    "slug": "miguel-leopoldo",
+    "slug": "miguelleopoldo",
     "nome": "Miguel Leopoldo",
     "emoji": "🐼",
     "cor": "#FF8A4F",
@@ -160,7 +160,7 @@
     "recado": ""
   },
   {
-    "slug": "theo-luiz",
+    "slug": "theoluiz",
     "nome": "Théo Luiz",
     "emoji": "🦄",
     "cor": "#FF4FA3",
@@ -170,7 +170,7 @@
     "recado": ""
   },
   {
-    "slug": "ana-lua",
+    "slug": "analua",
     "nome": "Ana Lua",
     "emoji": "🚀",
     "cor": "#5B8CFF",
@@ -180,7 +180,7 @@
     "recado": ""
   },
   {
-    "slug": "anna-leticia",
+    "slug": "annaleticia",
     "nome": "Anna Letícia",
     "emoji": "🌻",
     "cor": "#2EE6C5",
@@ -210,7 +210,7 @@
     "recado": ""
   },
   {
-    "slug": "arthur-gomes",
+    "slug": "arthurgomes",
     "nome": "Arthur Gomes",
     "emoji": "🎈",
     "cor": "#FF8A4F",
@@ -240,7 +240,7 @@
     "recado": ""
   },
   {
-    "slug": "joao-manoel",
+    "slug": "joaomanoel",
     "nome": "João Manoel",
     "emoji": "🐬",
     "cor": "#FF4FA3",
@@ -260,7 +260,7 @@
     "recado": ""
   },
   {
-    "slug": "jose-heitor",
+    "slug": "joseheitor",
     "nome": "José Heitor",
     "emoji": "🎪",
     "cor": "#2EE6C5",
@@ -290,7 +290,7 @@
     "recado": ""
   },
   {
-    "slug": "maria-luiza",
+    "slug": "marialuiza",
     "nome": "Maria Luiza",
     "emoji": "🐼",
     "cor": "#FF8A4F",
@@ -300,7 +300,7 @@
     "recado": ""
   },
   {
-    "slug": "miguel-davi",
+    "slug": "migueldavi",
     "nome": "Miguel Davi",
     "emoji": "🚂",
     "cor": "#6BCB77",
@@ -310,7 +310,7 @@
     "recado": ""
   },
   {
-    "slug": "miguel-lira",
+    "slug": "miguellira",
     "nome": "Miguel Lira",
     "emoji": "🎨",
     "cor": "#4FC3F7",
@@ -330,7 +330,7 @@
     "recado": ""
   },
   {
-    "slug": "theo-henrique",
+    "slug": "theohenrique",
     "nome": "Théo Henrique",
     "emoji": "🚀",
     "cor": "#5B8CFF",
@@ -350,7 +350,7 @@
     "recado": ""
   },
   {
-    "slug": "arthur-bezerra",
+    "slug": "arthurbezerra",
     "nome": "Arthur Bezerra",
     "emoji": "🎠",
     "cor": "#FFD23F",
@@ -360,7 +360,7 @@
     "recado": ""
   },
   {
-    "slug": "anna-julia",
+    "slug": "annajulia",
     "nome": "Anna Júlia",
     "emoji": "🎡",
     "cor": "#B77BFF",
@@ -390,7 +390,7 @@
     "recado": ""
   },
   {
-    "slug": "joao-augusto",
+    "slug": "joaoaugusto",
     "nome": "João Augusto",
     "emoji": "🦋",
     "cor": "#4FC3F7",
@@ -420,7 +420,7 @@
     "recado": ""
   },
   {
-    "slug": "maria-augusta",
+    "slug": "mariaaugusta",
     "nome": "Maria Augusta",
     "emoji": "🎪",
     "cor": "#2EE6C5",
@@ -440,7 +440,7 @@
     "recado": ""
   },
   {
-    "slug": "maria-de-fatima",
+    "slug": "mariadefatima",
     "nome": "Maria de Fátima",
     "emoji": "🦁",
     "cor": "#B77BFF",
@@ -450,7 +450,7 @@
     "recado": ""
   },
   {
-    "slug": "marina-luiza",
+    "slug": "marinaluiza",
     "nome": "Marina Luiza",
     "emoji": "🐼",
     "cor": "#FF8A4F",
@@ -460,7 +460,7 @@
     "recado": ""
   },
   {
-    "slug": "marina-pereira",
+    "slug": "marinapereira",
     "nome": "Marina Pereira",
     "emoji": "🚂",
     "cor": "#6BCB77",
