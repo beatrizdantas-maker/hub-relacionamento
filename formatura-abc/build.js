@@ -40,6 +40,12 @@ for (const ano of anos) {
       tplQ.replace('__TITLE__', `${titulo} ${ano} · ${festa.tema || festa.titulo}`).replace('__JS__', js).replace('__DATA__', safe({ festa: fAno, criancas: lista })));
   }
   console.log(`✔ dist/${ano}/questionario/  e  dist/${ano}/admin/  (${lista.length} criancas)`);
+  // endereco antigo do questionario (ja enviado aos pais): mesma pagina, respostas gravadas no ano real da festa
+  for (const alias of (festa.questionarioAlias || [])) {
+    fs.mkdirSync(path.join(dist, String(alias), 'questionario'), { recursive: true });
+    fs.copyFileSync(path.join(dist, ano, 'questionario', 'index.html'), path.join(dist, String(alias), 'questionario', 'index.html'));
+    console.log(`✔ dist/${alias}/questionario/  (atalho do questionario ${ano})`);
+  }
 }
 const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da UNICA</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
 fs.writeFileSync(path.join(dist, 'index.html'), nada);
