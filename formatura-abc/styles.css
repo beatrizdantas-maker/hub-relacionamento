@@ -189,3 +189,9 @@ footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem
 .evt .s{margin:0 0 6px;color:var(--yellow);font-weight:800}
 .evt .what p{margin:0 0 4px;color:var(--muted)}
 .evt .what .h{color:var(--ink);font-weight:800;margin:6px 0 0}
+
+/* foto em telas largas: mostra mais do rosto ao chapéu, sem cortar demais */
+@media (min-width:900px){
+  .photo-hero{min-height:min(88svh,820px)}
+  .photo-hero .slide{background-size:auto 135%;background-position:center 18%;background-repeat:no-repeat;background-color:#4b4a6b}
+}
