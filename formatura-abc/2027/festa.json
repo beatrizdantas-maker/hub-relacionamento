@@ -4,8 +4,8 @@
   "turma": "1º Ano",
   "data": "2026-12-12T19:30:00-03:00",
   "local": "Única Master",
-  "endereco": "",
-  "mapsUrl": "",
+  "endereco": "Rua Prefeito Alcindo Gomes, 679 — Currais Novos/RN · CEP 59380-000",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rua+Prefeito+Alcindo+Gomes+679+Currais+Novos+RN+59380-000",
   "videoPoster": "",
   "tema": "Dream Park",
   "supabase": {
@@ -39,5 +39,9 @@
       "cor": "pink",
       "destaque": true
     }
-  ]
+  ],
+  "contagem": {
+    "quando": "2026-12-10T19:30:00-03:00",
+    "rotulo": "A Noite das Estrelas começa em"
+  }
 }
