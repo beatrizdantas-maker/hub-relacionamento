@@ -1,0 +1,142 @@
+/* Dream Park — parque de diversões ao anoitecer. Tema único (noite). */
+:root{
+  --night:#150F3D; --night2:#2A1B6E; --ink:#FFF4DC; --muted:#C9BFEA;
+  --pink:#FF4FA3; --yellow:#FFD23F; --teal:#2EE6C5; --blue:#5B8CFF;
+  --paper:#FFF4DC; --paper-ink:#2A1B6E; --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.16);
+  --sign:'Bungee','Nunito',system-ui,sans-serif; --body:'Nunito',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);font-family:var(--body);line-height:1.55;-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(1.5px 1.5px at 20px 30px,#fff9,transparent),
+    radial-gradient(1px 1px at 90px 80px,#fff7,transparent),
+    radial-gradient(1.6px 1.6px at 160px 20px,#ffd23fcc,transparent),
+    linear-gradient(180deg,var(--night) 0%,var(--night2) 55%,#3b1f7d 100%);
+  background-size:200px 120px,200px 120px,200px 120px,100% 100%;background-color:var(--night)}
+h1,h2,h3{font-family:var(--sign);font-weight:400;margin:0;line-height:1.05;letter-spacing:.01em}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+section{padding:30px 0 6px}
+h2{font-size:clamp(1.4rem,5.5vw,2rem);color:var(--yellow);text-shadow:0 0 18px #ff4fa3aa;margin-bottom:14px;text-wrap:balance}
+.priv{font-size:.85rem;color:var(--muted)}
+.sub{color:var(--muted);text-align:center;margin:0 auto;max-width:520px}
+
+/* ---------- hero com as fotos ---------- */
+.photo-hero{position:relative;min-height:min(84svh,740px);display:grid;align-items:end;overflow:hidden;
+  background:linear-gradient(160deg,var(--c),var(--night2))}
+.photo-hero .slide{position:absolute;inset:0;background-size:cover;background-position:center 25%;opacity:0;transition:opacity 1.2s}
+.photo-hero .slide.on{opacity:1}
+.photo-hero .emojiBg{position:absolute;inset:0;display:grid;place-items:center;font-size:min(40vw,230px);opacity:.9}
+.photo-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--night) 2%,#150f3dcc 28%,#150f3d00 62%),linear-gradient(to bottom,#150f3d99,#150f3d00 30%)}
+.sign{position:absolute;z-index:3;top:max(16px,env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  font-family:var(--sign);font-size:clamp(1.15rem,5.5vw,1.7rem);color:#fff;letter-spacing:.08em;white-space:nowrap;
+  padding:10px 22px;border-radius:14px;background:#150f3dcc;border:2px solid var(--pink);
+  text-shadow:0 0 6px #fff,0 0 14px var(--pink),0 0 28px var(--pink);box-shadow:0 0 14px #ff4fa388,inset 0 0 12px #ff4fa355}
+.sign i{font-style:normal;color:var(--yellow);text-shadow:0 0 6px #fff,0 0 14px var(--yellow)}
+.bulbs{position:absolute;left:0;right:0;height:10px;z-index:3;
+  background:radial-gradient(circle,var(--yellow) 3px,#0000 4.5px) 0 50%/22px 10px repeat-x;animation:blink 1.4s steps(1) infinite}
+.bulbs.b2{background:radial-gradient(circle,var(--pink) 3px,#0000 4.5px) 11px 50%/22px 10px repeat-x;animation-delay:.7s}
+.photo-hero .bulbs{bottom:0}.photo-hero .bulbs.b2{bottom:0}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:.25}}
+.wheel{position:absolute;z-index:1;right:-18%;bottom:20%;width:min(54vw,300px);stroke:#ffffffaa;fill:none;opacity:.85}
+.wheel .spin{transform-box:view-box;transform-origin:100px 100px;animation:spin 70s linear infinite}
+.wheel circle[fill]:not([fill="none"]){stroke:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.photo-hero .txt{position:relative;z-index:2;padding:0 20px 34px;max-width:760px;margin:0 auto;width:100%}
+.tag{display:inline-block;background:var(--yellow);color:var(--night);font-weight:800;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;padding:5px 12px;border-radius:6px;transform:rotate(-2deg)}
+.photo-hero h1{font-size:clamp(3.2rem,17vw,6.8rem);margin:12px 0 6px;color:#fff;text-shadow:0 4px 0 var(--pink),0 0 28px #0008}
+.photo-hero p{margin:0;font-size:1.15rem;font-weight:800;text-shadow:0 1px 8px #000a}
+.dots{position:absolute;z-index:4;left:0;right:0;bottom:18px;display:flex;gap:6px;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:#fff5}.dots i.on{background:var(--yellow)}
+
+/* ---------- mapa do parque (navegação) ---------- */
+.nav2{position:sticky;top:0;z-index:20;display:flex;gap:8px;overflow-x:auto;padding:10px max(12px,env(safe-area-inset-left,0px));background:#150f3de6;backdrop-filter:blur(8px);border-bottom:2px solid var(--pink);scrollbar-width:none}
+.nav2::-webkit-scrollbar{display:none}
+.nav2 a{flex:none;text-decoration:none;font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;padding:7px 14px;border-radius:999px;border:2px solid var(--line);color:var(--ink)}
+.nav2 a:hover,.nav2 a:focus-visible{border-color:var(--yellow);color:var(--yellow);outline:none}
+
+/* ---------- contagem ---------- */
+.gate{text-align:center;padding-top:26px}
+.gate small{display:block;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--teal);margin-bottom:10px}
+.count{display:flex;gap:10px;justify-content:center}
+.count div{min-width:78px;padding:10px 6px;border-radius:14px;background:var(--glass);border:2px solid var(--line)}
+.count strong{display:block;font-family:var(--sign);font-weight:400;font-size:2rem;color:var(--yellow);text-shadow:0 0 14px #ffd23f88;font-variant-numeric:tabular-nums}
+.count span{font-size:.78rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+
+/* ---------- cinema (vídeo) ---------- */
+.cinema{position:relative;padding:20px 14px;border-radius:22px;background:var(--night2);border:3px solid var(--yellow);box-shadow:0 0 34px #ff4fa355}
+.cinema .bulbs{left:14px;right:14px}.cinema .bulbs.t{top:5px}.cinema .bulbs.t2{top:5px}
+.cinema .bulbs.bt{bottom:5px}
+.video{position:relative;aspect-ratio:16/9;max-width:100%;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,var(--pink),var(--blue) 60%,var(--teal));display:grid;place-items:center}
+.video video{width:100%;height:100%;object-fit:cover;display:block}
+.video .ph{text-align:center;padding:16px;color:#fff}
+.video .play{width:78px;height:78px;border-radius:50%;background:var(--yellow);color:var(--night);display:grid;place-items:center;font-size:2rem;margin:0 auto 10px;box-shadow:0 0 0 6px #fff4,0 6px 20px #0005;padding-left:6px}
+.video .ph p{margin:0;font-weight:800}
+
+/* ---------- ingresso ---------- */
+.ticket{--cut:84px;max-width:480px;margin:0 auto;background:var(--paper);color:var(--paper-ink);border-radius:16px;
+  -webkit-mask:radial-gradient(circle 13px at 0 calc(100% - var(--cut)),#0000 97%,#000),radial-gradient(circle 13px at 100% calc(100% - var(--cut)),#0000 97%,#000);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle 13px at 0 calc(100% - var(--cut)),#0000 97%,#000),radial-gradient(circle 13px at 100% calc(100% - var(--cut)),#0000 97%,#000);mask-composite:intersect;
+  filter:drop-shadow(0 10px 24px #0007)}
+.ticket .main{padding:22px 22px 18px;background:
+  repeating-linear-gradient(90deg,var(--pink) 0 14px,var(--yellow) 14px 28px) top/100% 8px no-repeat}
+.ticket small{font-weight:800;letter-spacing:.2em;font-size:.72rem;text-transform:uppercase;color:#7d5fd1}
+.ticket h3{font-size:2.3rem;margin:6px 0 2px;color:var(--pink)}
+.ticket .ev{margin:0 0 12px;font-weight:800}
+.ticket dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:6px 22px;margin:0 0 12px}
+.ticket dt{font-size:.68rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7d5fd1}
+.ticket dd{margin:0;font-family:var(--sign);font-size:1.15rem}
+.ticket .where{margin:0;font-size:.95rem}
+.ticket .stub{height:var(--cut);border-top:3px dashed #c9b68f;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ticket .stub b{font-family:var(--sign);font-weight:400;font-size:1.05rem;line-height:1.1}
+.ticket .stub .bar{flex:1;height:44px;max-width:210px;background:repeating-linear-gradient(90deg,var(--paper-ink) 0 2px,#0000 2px 5px,var(--paper-ink) 5px 6px,#0000 6px 10px,var(--paper-ink) 10px 13px,#0000 13px 15px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--pink);color:#fff;font:800 .95rem var(--body);letter-spacing:.06em;text-transform:uppercase;padding:13px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 0 #a3235f}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #a3235f}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.btn:focus-visible,.btn.alt:hover{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* ---------- formulários e cartões ---------- */
+.card{background:var(--glass);border:2px solid var(--line);border-radius:20px;padding:18px}
+form label{display:block;font-weight:800;margin:12px 0 4px;font-size:.9rem}
+input,textarea{width:100%;font:inherit;color:var(--ink);padding:11px 12px;border-radius:12px;border:2px solid var(--line);background:#150f3d99}
+input:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px #2ee6c555}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:600!important}
+.chk input{width:auto;margin-top:5px}
+.ok{background:#2ee6c522;border:2px solid var(--teal);border-radius:14px;padding:12px;margin-top:14px;font-weight:700}
+.msg{border-left:5px solid var(--pink);border-radius:4px 14px 14px 4px;background:var(--glass);padding:12px 14px;margin-bottom:10px}
+.msg b{font-family:var(--sign);font-weight:400;color:var(--yellow)}
+.letter{background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:22px;font-size:1.08rem;transform:rotate(-.6deg);box-shadow:0 10px 24px #0006;position:relative}
+.letter::before{content:"CARTA DA GUIA DO PARQUE";display:block;font-weight:800;font-size:.7rem;letter-spacing:.2em;color:#7d5fd1;margin-bottom:8px}
+.future{text-align:center}.future .ticket{--cut:70px}
+
+/* ---------- álbum (polaroids) ---------- */
+.dropzone{display:block;border:3px dashed var(--teal);border-radius:20px;padding:20px;text-align:center;background:#2ee6c514;cursor:pointer;font-weight:800}
+.dropzone small{display:block;font-weight:600;color:var(--muted);margin-top:4px}
+.album{columns:2 150px;column-gap:14px;margin-top:18px}
+.tile{break-inside:avoid;margin:0 0 16px;background:var(--paper);padding:8px 8px 30px;border-radius:4px;box-shadow:0 8px 18px #0006;position:relative}
+.tile:nth-child(odd){transform:rotate(-1.6deg)}.tile:nth-child(even){transform:rotate(1.4deg)}
+.tile img,.tile video{width:100%;display:block;border-radius:2px}
+.tile .ph{aspect-ratio:4/5;display:grid;place-items:center;font-size:3rem;color:#fff;border-radius:2px}
+.tile::after{content:"Dream Park";position:absolute;left:0;right:0;bottom:7px;text-align:center;font-family:var(--sign);font-size:.78rem;color:var(--paper-ink)}
+
+footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem}
+.debug{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));background:#000c;color:#fff;font-size:.75rem;padding:6px 10px;border-radius:10px;z-index:30}
+.debug a{color:#9fd3ff;margin-left:8px}
+@media (max-width:420px){.ticket dl{grid-template-columns:repeat(2,auto)}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- passaporte (questionário) ---------- */
+.fhead{text-align:center;padding:max(20px,env(safe-area-inset-top,0px)) 16px 8px;max-width:560px;margin:0 auto}
+.fhead h1{font-size:clamp(2.4rem,12vw,4rem);margin:10px 0 8px;color:#fff;text-shadow:0 3px 0 var(--pink)}
+.stamps{display:flex;gap:8px;justify-content:center;list-style:none;padding:0;margin:18px 0 6px}
+.stamps li span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px dashed var(--line);font-family:var(--sign);color:var(--muted);font-size:1rem}
+.stamps li.now span{border:2px solid var(--yellow);color:var(--yellow);box-shadow:0 0 14px #ffd23f66}
+.stamps li.done span{background:var(--pink);border:2px solid var(--pink);color:#fff;transform:rotate(-8deg)}
+.fstep{margin-top:14px}
+.fstep h2{margin-bottom:6px}
+.req{color:var(--pink)}
+.err{color:#ffb4c8;font-weight:800;min-height:1.2em;margin:12px 0 0}

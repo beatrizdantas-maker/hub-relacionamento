@@ -1,0 +1,25 @@
+SITE PRONTO PARA PUBLICAR (sem precisar de Vercel)
+
+Arquivo: abc-da-unica-site.zip  (ja contem o site inteiro, e so enviar)
+
+Opcao mais rapida - Netlify Drop:
+  1. Abra https://app.netlify.com/drop
+  2. Arraste o arquivo .zip (ou a pasta descompactada) para a pagina
+  3. Em alguns segundos ele mostra um endereco. Teste:  <endereco>/2027/sofia/
+
+Para usar www.abcdaunica.com.br:
+  - No Netlify: Site configuration > Domain management > Add a domain
+  - No Registro.br: aponte o dominio para os valores que o Netlify mostrar (DNS)
+
+Alternativas: Cloudflare Pages ("Direct Upload") ou o painel da hospedagem do dominio.
+OBS: ainda ha dados de exemplo (criancas Sofia e Miguel, fotos de silhueta, data ficticia).
+
+----------------------------------------------------------------
+PUBLICAR PELO GITHUB PAGES (publicacao automatica)
+  1. Leve a branch claude/pensive-ramanujan-o3c731 para a main (Pull request > Merge).
+  2. GitHub > Settings > Pages > Source: "GitHub Actions".
+  3. (se preciso) Actions > "Publicar site ABC" > Run workflow.
+  4. Endereco de teste: https://beatrizdantas-maker.github.io/hub-relacionamento/2027/sofia/
+  5. Dominio proprio: Settings > Pages > Custom domain = www.abcdaunica.com.br
+     DNS no Registro.br:  CNAME  www  ->  beatrizdantas-maker.github.io
+     (o site funciona tanto na subpasta quanto no dominio proprio)
