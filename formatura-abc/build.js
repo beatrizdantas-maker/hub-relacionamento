@@ -1,5 +1,5 @@
 // Gera um site independente por crianca, separado por ano:  dist/<ano>/<slug>/
-// Para um novo ano: copie a pasta 2027 para 2028, edite festa.json, criancas.json e fotos/.
+// Para um novo ano: copie a pasta 2026 para 2028, edite festa.json, criancas.json e fotos/.
 // Uso: node build.js
 const fs = require('fs'), path = require('path');
 const root = __dirname, dist = path.join(root, 'dist');
@@ -11,7 +11,7 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'logo.png','moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
 const anos = fs.readdirSync(root).filter(d => /^\d{4}$/.test(d) && fs.existsSync(path.join(root, d, 'festa.json'))).sort();
-if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2027/) com festa.json encontrada.');
+if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2026/) com festa.json encontrada.');
 for (const ano of anos) {
   const base = path.join(root, ano);
   const festa = JSON.parse(fs.readFileSync(path.join(base, 'festa.json'), 'utf8'));
