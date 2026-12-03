@@ -202,7 +202,7 @@ footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem
 .palco{position:relative;width:100%;max-width:1200px;margin:0 auto;overflow:hidden;aspect-ratio:1030/941;background:#3a6fd8}
 .stage{position:absolute;top:0;left:-31.07%;width:162.33%;aspect-ratio:1672/941;container-type:inline-size}
 .stage .art{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
-.stage .ph{position:absolute;left:28.6%;top:31%;width:42.6%;height:49%;border-radius:50%;overflow:hidden;z-index:1;background:linear-gradient(180deg,#8fb6ff,#e1c9ff)}
+.stage .ph{position:absolute;left:28%;top:30.5%;width:44.2%;height:50.5%;border-radius:0;overflow:hidden;z-index:1;background:linear-gradient(180deg,#8fb6ff,#e1c9ff)}
 .stage .slide{position:absolute;inset:0;background-size:cover;background-position:center 12%;opacity:0;transition:opacity 1.2s}
 .stage .slide.on{opacity:1}
 .stage .emojiBg{position:absolute;inset:0;display:grid;place-items:center;font-size:12cqw}
