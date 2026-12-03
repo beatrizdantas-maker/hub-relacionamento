@@ -126,6 +126,20 @@ const recordacoes = `
 </div>`;
 
 $('#app').innerHTML = hero + (rec ? recordacoes : convite);
+
+// Em telas largas a foto (retrato) fica centralizada; as laterais continuam as cores da borda da própria foto.
+document.querySelectorAll('.photo-hero .slide').forEach((slide,i)=>{
+  const url=fotos6[i]; if(!url) return; const img=new Image();
+  img.onload=()=>{ try{
+    const W=40,H=120,cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const x=cv.getContext('2d'); x.drawImage(img,0,0,W,H); const d=x.getImageData(0,0,W,H).data, stops=[];
+    for(let y=0;y<H;y+=6){ let r=0,g=0,b=0,n=0;
+      for(let yy=y;yy<Math.min(H,y+6);yy++) for(const cx of [0,1,2,W-3,W-2,W-1]){ const k=(yy*W+cx)*4; r+=d[k];g+=d[k+1];b+=d[k+2];n++; }
+      stops.push(`rgb(${r/n|0},${g/n|0},${b/n|0}) ${(y/(H-1)*100).toFixed(1)}%`); }
+    slide.style.backgroundImage=`url('${url}'), linear-gradient(to bottom, ${stops.join(',')})`;
+  }catch(e){} };
+  img.src=url;
+});
 $('#debug').innerHTML = `Ver: <a href="#" data-f="convite">${f==='convite'?'<b>convite</b>':'convite'}</a><a href="#" data-f="recordacoes">${f==='recordacoes'?'<b>recordações</b>':'recordações'}</a>`;
 $('#debug').onclick = e=>{ const a=e.target.closest('a[data-f]'); if(!a) return; e.preventDefault(); try{sessionStorage.setItem('fase',a.dataset.f)}catch(x){} location.reload(); };
 
