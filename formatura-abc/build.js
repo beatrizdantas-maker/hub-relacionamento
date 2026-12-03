@@ -4,12 +4,12 @@
 const fs = require('fs'), path = require('path');
 const root = __dirname, dist = path.join(root, 'dist');
 const tpl = fs.readFileSync(path.join(root, 'template.html'), 'utf8');
-const tplFicha = fs.readFileSync(path.join(root, 'template-ficha.html'), 'utf8');
+const tplQ = fs.readFileSync(path.join(root, 'template-questionario.html'), 'utf8');
 const IMG = /\.(jpe?g|png|webp|gif)$/i;
 const safe = o => JSON.stringify(o).replace(/</g, '\\u003c');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
-for (const f of ['styles.css', 'app.js', 'ficha.js', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
+for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
 const anos = fs.readdirSync(root).filter(d => /^\d{4}$/.test(d) && fs.existsSync(path.join(root, d, 'festa.json'))).sort();
 if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2027/) com festa.json encontrada.');
 for (const ano of anos) {
@@ -29,13 +29,17 @@ for (const ano of anos) {
     const data = { festa, crianca: { ...c, fotos: fotos.map(f => 'fotos/' + f) } };
     fs.writeFileSync(path.join(out, 'index.html'),
       tpl.replace('__TITLE__', `${c.nome} · ${festa.tema || festa.titulo}`).replace('__DATA__', safe(data)));
-    // questionario dos pais (link separado: /<ano>/<slug>/ficha/)
-    fs.mkdirSync(path.join(out, 'ficha'), { recursive: true });
-    fs.writeFileSync(path.join(out, 'ficha', 'index.html'),
-      tplFicha.replace('__TITLE__', `Surpresas para ${c.nome} · ${festa.tema || festa.titulo}`)
-              .replace('__DATA__', safe({ festa, crianca: { slug: c.slug, nome: c.nome, emoji: c.emoji } })));
     console.log(`✔ dist/${ano}/${c.slug}/  (${fotos.length} foto(s))`);
   }
+  // questionario unico (todos os pais) e area administrativa
+  const lista = criancas.map(c => ({ slug: c.slug, nome: c.nome, emoji: c.emoji }));
+  const fAno = { ...festa, ano: Number(ano) };
+  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['admin', 'admin', 'Administração']]) {
+    fs.mkdirSync(path.join(dist, ano, pasta), { recursive: true });
+    fs.writeFileSync(path.join(dist, ano, pasta, 'index.html'),
+      tplQ.replace('__TITLE__', `${titulo} ${ano} · ${festa.tema || festa.titulo}`).replace('__JS__', js).replace('__DATA__', safe({ festa: fAno, criancas: lista })));
+  }
+  console.log(`✔ dist/${ano}/questionario/  e  dist/${ano}/admin/  (${lista.length} criancas)`);
 }
 const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da Única</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
 fs.writeFileSync(path.join(dist, 'index.html'), nada);

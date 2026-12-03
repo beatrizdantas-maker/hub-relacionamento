@@ -8,5 +8,9 @@
   "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Rua+Exemplo+123",
   "dressCode": "Traje de festa colorido 🎨",
   "videoPoster": "",
-  "tema": "Dream Park"
+  "tema": "Dream Park",
+  "supabase": {
+    "url": "",
+    "anonKey": ""
+  }
 }

@@ -23,3 +23,14 @@ PUBLICAR PELO GITHUB PAGES (publicacao automatica)
   5. Dominio proprio: Settings > Pages > Custom domain = www.abcdaunica.com.br
      DNS no Registro.br:  CNAME  www  ->  beatrizdantas-maker.github.io
      (o site funciona tanto na subpasta quanto no dominio proprio)
+
+
+----------------------------------------------------------------
+QUESTIONARIO UNICO E AREA ADMINISTRATIVA (por ano)
+  Questionario (todos os pais):  /2027/questionario/
+     - o pai/mae digita o nome do filho e escolhe na lista
+     - link personalizado opcional:  /2027/questionario/?c=<nome-da-crianca>
+  Administracao:                 /2027/admin/   (mostra quem ja respondeu)
+  Banco de dados: ver supabase/001_fichas.sql (ainda nao aplicado)
+  Enquanto o banco nao estiver ligado, o site funciona em MODO DEMONSTRACAO
+  (as respostas ficam so no aparelho de quem preenche).
