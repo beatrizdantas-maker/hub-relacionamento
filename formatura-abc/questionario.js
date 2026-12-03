@@ -103,5 +103,16 @@ function thanks(ch){
   <div class="row"><button class="btn alt" id="outro" type="button">Responder para outro filho</button></div></section></div>`;
   $('#outro').onclick=()=>{sel=null;store.del('sel');render();scrollTo(0,0);};
 }
-render();
+// Nomes completos vêm do banco (não ficam no código público). Sem banco ou se falhar, usa o nome curto.
+async function carregarNomes(){
+  if(!SB) return;
+  try{
+    const ac=new AbortController(); const t=setTimeout(()=>ac.abort(),5000);
+    const r=await fetch(`${SB.url}/rest/v1/criancas_lista?select=slug,nome_completo&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+SB.anonKey},signal:ac.signal});
+    clearTimeout(t); if(!r.ok) return;
+    const m={}; (await r.json()).forEach(x=>m[x.slug]=x.nome_completo);
+    K.forEach(c=>{ if(m[c.slug]) c.nome=m[c.slug]; });
+  }catch(e){}
+}
+carregarNomes().then(render);
 })();
