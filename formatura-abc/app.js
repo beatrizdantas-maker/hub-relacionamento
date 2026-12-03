@@ -77,7 +77,7 @@ const msgSec = `<section id="mensagens"><h2>Deixe uma mensagem para ${esc(C.nome
   <input type="text" name="site" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
   <p class="err" id="merr" role="alert"></p><p class="okmsg" id="mok" role="status"></p>
   <div class="row" style="justify-content:flex-start"><button class="btn" type="submit">Enviar mensagem</button></div>
-  <p class="priv">A mensagem aparece aqui depois que a Escola aprovar.</p></form>
+  <p class="priv">Seu recado passa por uma verificação automática e, estando tudo bem, aparece aqui na hora.</p></form>
   <div id="msgs" style="margin-top:14px"></div></section>`;
 
 // ---------- Convite ----------
@@ -169,9 +169,12 @@ $('#fmMsg').onsubmit = async e=>{
   const btn=e.target.querySelector('button[type=submit]'); btn.disabled=true;
   try{
     if(SB){
-      const r=await fetch(SB.url+'/rest/v1/mensagens_crianca',{method:'POST',headers:{...HD,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({ano:F.ano,crianca_slug:C.slug,nome,texto})});
-      if(!r.ok) throw new Error('http '+r.status);
-      ok.textContent='Mensagem enviada! Ela aparece aqui depois que a Escola aprovar.';
+      const r=await fetch(SB.url+'/functions/v1/enviar-mensagem',{method:'POST',headers:{...HD,'Content-Type':'application/json'},body:JSON.stringify({ano:F.ano,crianca_slug:C.slug,nome,texto})});
+      let j={}; try{ j=await r.json(); }catch(x){}
+      if(!r.ok && !j.mensagem) throw new Error('http '+r.status);
+      if(j.status==='recusada'||j.status==='limite'){ err.textContent=j.mensagem||'Sua mensagem não pôde ser publicada.'; btn.disabled=false; return; }
+      ok.textContent=j.mensagem||'Mensagem enviada!';
+      if(j.status==='publicada') listarMsgs();
     } else {
       const m=store.get('msgs',[]); m.push({nome,texto}); store.set('msgs',m); listarMsgs();
       ok.textContent='Mensagem salva (modo demonstração).';
