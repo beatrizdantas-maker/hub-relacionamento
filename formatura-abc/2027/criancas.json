@@ -1,14 +1,502 @@
 [
   {
-    "slug": "sofia", "nome": "Sofia", "emoji": "🦄", "cor": "#FF8FB1",
-    "video": "", "musica": "",
-    "letra": ["Sofia, Sofia, de letrinha em letrinha,", "aprendeu a ler a história da sua vidinha.", "O S de sorriso, o O de ousadia,", "o F de fantasia que cada dia alegria!"],
-    "recado": "Sofia, você ilumina nossa sala todos os dias. Que a curiosidade nunca te abandone! — Profª Ana"
+    "slug": "agatha-1fb1",
+    "nome": "Agatha",
+    "emoji": "🦄",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
   },
   {
-    "slug": "miguel", "nome": "Miguel", "emoji": "🚀", "cor": "#5BB5FF",
-    "video": "", "musica": "",
-    "letra": ["Miguel foi lá pro espaço,", "descobrindo cada palavra, passo a passo.", "M de mágico, I de incrível, G de gigante,", "o ABC inteiro foi seu, num instante!"],
-    "recado": "Miguel, que alegria ver você descobrindo o mundo das letras! Continue voando alto. — Profª Ana"
+    "slug": "ana-beatriz-20a6",
+    "nome": "Ana Beatriz",
+    "emoji": "🚀",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "ana-livia-ca17",
+    "nome": "Ana Lívia",
+    "emoji": "🌻",
+    "cor": "#2EE6C5",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "arthur-biney-ed25",
+    "nome": "Arthur Biney",
+    "emoji": "🎠",
+    "cor": "#FFD23F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "bella-6c7d",
+    "nome": "Bella",
+    "emoji": "🎡",
+    "cor": "#B77BFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "caio-017f",
+    "nome": "Caio",
+    "emoji": "🎈",
+    "cor": "#FF8A4F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "clara-63eb",
+    "nome": "Clara",
+    "emoji": "⭐",
+    "cor": "#6BCB77",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "flora-c17d",
+    "nome": "Flora",
+    "emoji": "🦋",
+    "cor": "#4FC3F7",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "joao-davi-5d69",
+    "nome": "João Davi",
+    "emoji": "🐬",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "jose-miguel-b537",
+    "nome": "José Miguel",
+    "emoji": "🌈",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "livia-84f7",
+    "nome": "Lívia",
+    "emoji": "🎪",
+    "cor": "#2EE6C5",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "maria-beatriz-d799",
+    "nome": "Maria Beatriz",
+    "emoji": "🍭",
+    "cor": "#FFD23F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "maria-julia-821c",
+    "nome": "Maria Júlia",
+    "emoji": "🦁",
+    "cor": "#B77BFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "miguel-leopoldo-a724",
+    "nome": "Miguel Leopoldo",
+    "emoji": "🐼",
+    "cor": "#FF8A4F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "otavio-f34e",
+    "nome": "Otávio",
+    "emoji": "🚂",
+    "cor": "#6BCB77",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "pedro-5fa7",
+    "nome": "Pedro",
+    "emoji": "🎨",
+    "cor": "#4FC3F7",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "theo-luiz-d439",
+    "nome": "Théo Luiz",
+    "emoji": "🦄",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "ana-lua-5041",
+    "nome": "Ana Lua",
+    "emoji": "🚀",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "anna-leticia-df5a",
+    "nome": "Anna Letícia",
+    "emoji": "🌻",
+    "cor": "#2EE6C5",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "alvares-6648",
+    "nome": "Álvares",
+    "emoji": "🎠",
+    "cor": "#FFD23F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "amelia-7bda",
+    "nome": "Amélia",
+    "emoji": "🎡",
+    "cor": "#B77BFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "arthur-gomes-bezerra-araujo-a9cc",
+    "nome": "Arthur Gomes Bezerra Araújo",
+    "emoji": "🎈",
+    "cor": "#FF8A4F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "elisa-9251",
+    "nome": "Elisa",
+    "emoji": "⭐",
+    "cor": "#6BCB77",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "heitor-9f62",
+    "nome": "Heitor",
+    "emoji": "🦋",
+    "cor": "#4FC3F7",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "joao-manoel-8cff",
+    "nome": "João Manoel",
+    "emoji": "🐬",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "jonas-0e22",
+    "nome": "Jonas",
+    "emoji": "🌈",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "jose-heitor-bc2c",
+    "nome": "José Heitor",
+    "emoji": "🎪",
+    "cor": "#2EE6C5",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "julia-f987",
+    "nome": "Júlia",
+    "emoji": "🍭",
+    "cor": "#FFD23F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "kailany-vitoria-de-sousa-santos-6acf",
+    "nome": "Kailany Vitória de Sousa Santos",
+    "emoji": "🦁",
+    "cor": "#B77BFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "kailany-vitoria-de-sousa-santos-7ece",
+    "nome": "Kailany Vitória de Sousa Santos",
+    "emoji": "🐼",
+    "cor": "#FF8A4F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "maria-luiza-9dca",
+    "nome": "Maria Luiza",
+    "emoji": "🚂",
+    "cor": "#6BCB77",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "miguel-davi-e0c9",
+    "nome": "Miguel Davi",
+    "emoji": "🎨",
+    "cor": "#4FC3F7",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "miguel-lira-f3aa",
+    "nome": "Miguel Lira",
+    "emoji": "🦄",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "ravi-57ff",
+    "nome": "Ravi",
+    "emoji": "🚀",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "theo-henrique-7548",
+    "nome": "Théo Henrique",
+    "emoji": "🌻",
+    "cor": "#2EE6C5",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "alicia-c221",
+    "nome": "Alícia",
+    "emoji": "🎠",
+    "cor": "#FFD23F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "arthur-gomes-bezerra-6e6e",
+    "nome": "Arthur Gomes Bezerra",
+    "emoji": "🎡",
+    "cor": "#B77BFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "anna-julia-f20d",
+    "nome": "Anna Júlia",
+    "emoji": "🎈",
+    "cor": "#FF8A4F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "bettina-0ad8",
+    "nome": "Bettina",
+    "emoji": "⭐",
+    "cor": "#6BCB77",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "denis-6ed6",
+    "nome": "Denis",
+    "emoji": "🦋",
+    "cor": "#4FC3F7",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "joao-augusto-96d6",
+    "nome": "João Augusto",
+    "emoji": "🐬",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "lilian-2d53",
+    "nome": "Lilian",
+    "emoji": "🌈",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "lael-b01b",
+    "nome": "Lael",
+    "emoji": "🎪",
+    "cor": "#2EE6C5",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "maria-augusta-c924",
+    "nome": "Maria Augusta",
+    "emoji": "🍭",
+    "cor": "#FFD23F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "manuela-75b1",
+    "nome": "Manuela",
+    "emoji": "🦁",
+    "cor": "#B77BFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "maria-de-fatima-d3ae",
+    "nome": "Maria de Fátima",
+    "emoji": "🐼",
+    "cor": "#FF8A4F",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "marina-luiza-55d3",
+    "nome": "Marina Luiza",
+    "emoji": "🚂",
+    "cor": "#6BCB77",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "marina-pereira-60a4",
+    "nome": "Marina Pereira",
+    "emoji": "🎨",
+    "cor": "#4FC3F7",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "olivia-7a16",
+    "nome": "Olívia",
+    "emoji": "🦄",
+    "cor": "#FF4FA3",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
+  },
+  {
+    "slug": "ruy-3c6c",
+    "nome": "Ruy",
+    "emoji": "🚀",
+    "cor": "#5B8CFF",
+    "video": "",
+    "musica": "",
+    "letra": [],
+    "recado": ""
   }
 ]
