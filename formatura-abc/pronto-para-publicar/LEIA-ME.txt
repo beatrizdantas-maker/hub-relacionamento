@@ -5,7 +5,7 @@ Arquivo: abc-da-unica-site.zip  (ja contem o site inteiro, e so enviar)
 Opcao mais rapida - Netlify Drop:
   1. Abra https://app.netlify.com/drop
   2. Arraste o arquivo .zip (ou a pasta descompactada) para a pagina
-  3. Em alguns segundos ele mostra um endereco. Teste:  <endereco>/2027/sofia/
+  3. Em alguns segundos ele mostra um endereco. Teste:  <endereco>/2026/sofia/
 
 Para usar www.abcdaunica.com.br:
   - No Netlify: Site configuration > Domain management > Add a domain
@@ -19,7 +19,7 @@ PUBLICAR PELO GITHUB PAGES (publicacao automatica)
   1. Leve a branch claude/pensive-ramanujan-o3c731 para a main (Pull request > Merge).
   2. GitHub > Settings > Pages > Source: "GitHub Actions".
   3. (se preciso) Actions > "Publicar site ABC" > Run workflow.
-  4. Endereco de teste: https://beatrizdantas-maker.github.io/hub-relacionamento/2027/sofia/
+  4. Endereco de teste: https://beatrizdantas-maker.github.io/hub-relacionamento/2026/sofia/
   5. Dominio proprio: Settings > Pages > Custom domain = www.abcdaunica.com.br
      DNS no Registro.br:  CNAME  www  ->  beatrizdantas-maker.github.io
      (o site funciona tanto na subpasta quanto no dominio proprio)
@@ -27,10 +27,10 @@ PUBLICAR PELO GITHUB PAGES (publicacao automatica)
 
 ----------------------------------------------------------------
 QUESTIONARIO UNICO E AREA ADMINISTRATIVA (por ano)
-  Questionario (todos os pais):  /2027/questionario/
+  Questionario (todos os pais):  /2026/questionario/
      - o pai/mae digita o nome do filho e escolhe na lista
-     - link personalizado opcional:  /2027/questionario/?c=<nome-da-crianca>
-  Administracao:                 /2027/admin/   (mostra quem ja respondeu)
+     - link personalizado opcional:  /2026/questionario/?c=<nome-da-crianca>
+  Administracao:                 /2026/admin/   (mostra quem ja respondeu)
   Banco de dados: ver supabase/001_fichas.sql (ainda nao aplicado)
   Enquanto o banco nao estiver ligado, o site funciona em MODO DEMONSTRACAO
   (as respostas ficam so no aparelho de quem preenche).
