@@ -23,7 +23,8 @@
       "titulo": "Noite das Estrelas",
       "quando": "2026-12-10T19:30:00-03:00",
       "texto": "Um momento especial para celebrar as conquistas dessa jornada!",
-      "cor": "blue"
+      "cor": "blue",
+      "convite": "noite-moldura.webp"
     },
     {
       "titulo": "Baile de Formatura",

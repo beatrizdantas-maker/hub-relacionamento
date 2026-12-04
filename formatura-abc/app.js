@@ -75,9 +75,9 @@ const cinema = (titulo)=>`<section id="cinema"><h2>${titulo}</h2>
 
 
 const programacao = !(F.eventos||[]).length ? '' : `<section id="programacao"><h2>Programação do ABC</h2>
-  <div class="prog">${F.eventos.map(e=>{const q=parte(e.quando);return `<article class="evt ${esc(e.cor||'pink')}${e.destaque?' main':''}">
+  <div class="prog">${F.eventos.map(e=>{const q=parte(e.quando);return `<article class="evt ${esc(e.cor||'pink')}${e.destaque?' main':''}${e.convite?' click':''}"${e.convite?` role="button" tabindex="0" data-conv="${esc(e.convite)}" aria-label="Ver o convite: ${esc(e.titulo)}"`:''}>
     <div class="when"><b>${q.d}</b><span>${q.m}</span><em>${esc(q.sem)}</em></div>
-    <div class="what"><h3>${esc(e.titulo)}</h3>${e.sub?`<p class="s">${esc(e.sub)}</p>`:''}<p>${esc(e.texto)}</p><p class="h">às ${q.h}</p></div></article>`}).join('')}</div></section>`;
+    <div class="what"><h3>${esc(e.titulo)}</h3>${e.sub?`<p class="s">${esc(e.sub)}</p>`:''}<p>${esc(e.texto)}</p><p class="h">às ${q.h}</p>${e.convite?'<p class="ver">🎟️ Toque para ver o seu convite</p>':''}</div></article>`}).join('')}</div></section>`;
 
 const msgSec = `<section id="mensagens"><h2>Deixe uma mensagem para ${esc(C.nome)}</h2>
   <form class="card" id="fmMsg"><label for="mnome">Seu nome</label><input id="mnome" name="nome" maxlength="80" required autocomplete="name">
@@ -205,6 +205,27 @@ $('#fmMsg').onsubmit = async e=>{
   }catch(x){ err.textContent='Não conseguimos enviar agora. Tente de novo em instantes.'; }
   btn.disabled=false;
 };
+
+// ---------- convite individual (abre ao tocar no evento da programação) ----------
+(function(){
+  const fs0 = C.fotos && C.fotos[0];
+  const fc = C.foco;
+  const bg = fs0 ? `background-image:url('${esc(fs0)}');`+(fc!=null?(typeof fc==='object'?`background-size:${fc.z}% auto;background-position:${fc.x}% ${fc.y}%`:`background-position:center ${fc}%`):'') : '';
+  let m = null;
+  function abrir(img){
+    fechar();
+    m = document.createElement('div'); m.className='modal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true'); m.setAttribute('aria-label','Convite de '+C.nome);
+    m.innerHTML = `<button class="mx" type="button" aria-label="Fechar">✕</button><div class="cv"><div class="cph">${fs0?`<div class="cs" style="${bg}"></div>`:`<div class="cs emo">${C.emoji}</div>`}</div><img class="cart" src="${esc(img)}" alt=""><div class="cnome" style="--n:${Math.max(6,C.nome.length)}"><span>${esc(C.nome)}</span></div></div>`;
+    m.addEventListener('click',e=>{ if(!e.target.closest('.cv')) fechar(); });
+    document.body.appendChild(m); document.body.style.overflow='hidden'; m.querySelector('.mx').focus();
+  }
+  function fechar(){ if(m){ m.remove(); m=null; document.body.style.overflow=''; } }
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape') fechar(); });
+  document.querySelectorAll('.evt[data-conv]').forEach(el=>{
+    const go=()=>abrir(el.dataset.conv.startsWith('http')?el.dataset.conv:'../../'+el.dataset.conv);
+    el.addEventListener('click',go); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } });
+  });
+})();
 
 const slides=[...document.querySelectorAll('.slide')], dots=[...document.querySelectorAll('.dots i')];
 if(slides.length>1 && !matchMedia('(prefers-reduced-motion: reduce)').matches){
