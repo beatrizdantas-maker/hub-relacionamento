@@ -332,20 +332,32 @@ async function pqVer(f,slug){
   await pqDesenhar(P,c,cv); $('#pqchk').textContent=(await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):'');
   $('#pqpng').onclick=()=>pqPng(f,slug);
 }
+let pqFmt=null;
 async function viewPlaq(){
+  if(!pqFmt){
+    $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
+    <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header>
+    <div class="wrap">${abas()}<p class="priv" style="text-align:center">Escolha o tamanho:</p>
+    ${FORMATOS.map(fm=>`<section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc}</p><button class="btn" type="button" data-esc="${fm.id}">Abrir este tamanho</button></section>`).join('')}</div>`;
+    document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;view();});
+    document.querySelectorAll('[data-esc]').forEach(b=>b.onclick=()=>{pqFmt=b.dataset.esc;viewPlaq();});
+    return;
+  }
+  const FM=FORMATOS.filter(f=>f.id===pqFmt);
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
   <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header>
-  <div class="wrap">${abas()}
-  ${FORMATOS.map(fm=>`<section class="card sum" data-fmt="${fm.id}"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc} Exportação em 300 dpi, no tamanho real de impressão.</p>
+  <div class="wrap">${abas()}<button class="btn alt" type="button" id="pqvolta">← Escolher outro tamanho</button>
+  ${FM.map(fm=>`<section class="card sum" data-fmt="${fm.id}"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc} Exportação em 300 dpi, no tamanho real de impressão.</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-pz="${fm.id}">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" data-pp="${fm.id}">PDF para impressão (${fm.id.replace('x',' × ')} cm)</button></div>
     <p class="priv" id="pqst-${fm.id}" role="status"></p>
     <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b><br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
-  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;view();});
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(aba!=='plaq')pqFmt=null;view();});
+  $('#pqvolta').onclick=()=>{pqFmt=null;viewPlaq();};
   document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pz,'zip'));
   document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pp,'pdf'));
   document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pv.split(':'); pqVer(f,s); });
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pd.split(':'); pqPng(f,s); });
-  for(const fm of FORMATOS){ try{ const P=await pqLoad(fm.id); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
+  for(const fm of FM){ try{ const P=await pqLoad(fm.id); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
 }
 function view(){
   if(aba==='mensagens') return viewMsgs();
