@@ -275,10 +275,12 @@ async function pqDesenhar(P,c,canvas,escala){
   }
   // 4) nome na faixa
   const [nx,ny,nw2,nh2]=[cfg.nomeFaixa[0]*W,cfg.nomeFaixa[1]*H,cfg.nomeFaixa[2]*W,cfg.nomeFaixa[3]*H]; let fs2=nh2*0.82; const fam='"Playfair Display", Georgia, "Times New Roman", serif';
-  x.font=`900 ${fs2}px ${fam}`; while(x.measureText(c.nome).width>nw2*0.84&&fs2>8){ fs2-=1; x.font=`900 ${fs2}px ${fam}`; }
+  x.font=`900 ${fs2}px ${fam}`; const nm=nomeImp(c.nome); while(x.measureText(nm).width>nw2*0.84&&fs2>8){ fs2-=1; x.font=`900 ${fs2}px ${fam}`; }
   x.textAlign='center'; x.textBaseline='middle'; x.shadowColor='rgba(45,0,0,.65)'; x.shadowBlur=W*0.004; x.shadowOffsetY=W*0.0025;
-  x.fillStyle='#fff6dc'; x.fillText(c.nome,nx+nw2/2,ny+nh2/2+fs2*0.04); x.shadowColor='transparent';
+  x.fillStyle='#fff6dc'; x.fillText(nm,nx+nw2/2,ny+nh2/2+fs2*0.04); x.shadowColor='transparent';
 }
+// nome impresso: primeiro e segundo nome apenas (sem "de/da/do..."), como nas demais artes
+const nomeImp=n=>String(n).trim().split(/\s+/).filter(p=>!/^(de|da|do|das|dos|e)$/i.test(p)).slice(0,2).join(' ');
 const canvasBlob=(cv,tipo,q)=>new Promise(ok=>cv.toBlob(ok,tipo,q));
 async function pngComDpi(cv){ // PNG com 300 dpi gravado (chunk pHYs)
   const b=new Uint8Array(await (await canvasBlob(cv,'image/png')).arrayBuffer()), tipo=new TextEncoder().encode('pHYs');
