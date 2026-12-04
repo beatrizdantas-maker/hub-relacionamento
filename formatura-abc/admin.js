@@ -36,7 +36,7 @@ async function acaoMsg(id,metodo,corpo){
   await carregar(); view();
 }
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
-const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['qr','QR da festa'],['plaq','Plaquinhas'],['cartas','Palavras da professora'],['virada','Virada do site']];
+const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['qr','QR da festa'],['plaq','Impressões'],['cartas','Palavras da professora'],['virada','Virada do site']];
   const lista = papel==='fotos' ? todas.filter(([k])=>k==='album'||k==='qr') : todas;
   const sel = ANOS.length>1 ? `<div class="filt" style="align-items:center"><label for="selAno" class="priv" style="margin:0 8px 0 0">Edição:</label><select id="selAno">${ANOS.map(y=>`<option value="${y}"${y===anoSel?' selected':''}>${y} · ${esc(EDS[y].festa.tema||EDS[y].festa.titulo||'')}</option>`).join('')}</select></div>` : '';
   return sel+`<div class="filt" role="tablist" aria-label="Seção">${lista.map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
@@ -324,9 +324,9 @@ async function pqVer(slug){
 }
 async function viewPlaq(){
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
-  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Plaquinhas ${F.ano}</h1></header>
+  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header>
   <div class="wrap">${abas()}
-  <section class="card sum"><p class="priv">Uma plaquinha de 18 × 18 cm por formando (2126 × 2126 px, 300 dpi): foto, QR Code do vídeo da criança e nome, sobre a moldura fixa. O QR leva para a página da criança, na seção Cinema do parque.</p>
+  <section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">18 × 18 cm · Plaquinha do formando</h2><p class="priv">Uma plaquinha de 18 × 18 cm por formando (2126 × 2126 px, 300 dpi): foto, QR Code do vídeo da criança e nome, sobre a moldura fixa. O QR leva para a página da criança, na seção Cinema do parque.</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="pqzip">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" id="pqpdf">PDF para impressão (18 × 18 cm)</button></div>
     <p class="priv" id="pqst" role="status">${esc(pqMsg)}</p></section>
   <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b><br><button class="btn alt" type="button" data-pv="${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${esc(c.slug)}">PNG</button></figcaption></figure>`).join('')}</div></div>`;
