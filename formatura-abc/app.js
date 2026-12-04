@@ -46,7 +46,7 @@ const hero = `
   <div class="palco" role="img" aria-label="${esc(C.nome)} — ${esc(F.subtitulo||'Doutores do ABC')}">
     <div class="stage">
       <div class="ph">${fotos6.length
-        ? fotos6.map((p,i)=>`<div class="slide${i===0?' on':''}" style="background-image:url('${esc(p)}')"></div>`).join('')
+        ? fotos6.map((p,i)=>`<div class="slide${i===0?' on':''}" style="background-image:url('${esc(p)}');${i===0&&C.foco!=null?`background-position:center ${C.foco}%`:''}"></div>`).join('')
         : `<div class="emojiBg">${C.emoji}</div>`}</div>
       <img class="art" src="../../moldura.webp" alt="" aria-hidden="true">
       <div class="nome" style="--n:${Math.max(6,C.nome.length)}"><span>${esc(C.nome)}</span></div>

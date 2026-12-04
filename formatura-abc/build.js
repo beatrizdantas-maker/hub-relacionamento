@@ -25,6 +25,8 @@ for (const ano of anos) {
   }
   // fotos da turma (pasta turma/): copiadas uma vez e usadas por todas as paginas
   const tDir = path.join(base, 'turma');
+  const focoF = path.join(base, 'foco.json');
+  const foco = fs.existsSync(focoF) ? JSON.parse(fs.readFileSync(focoF, 'utf8')) : {};
   festa.turmaFotos = [];
   if (fs.existsSync(tDir)) {
     fs.mkdirSync(path.join(dist, ano, 'turma'), { recursive: true });
@@ -54,7 +56,7 @@ for (const ano of anos) {
       const pj = path.join(base, 'videos', c.slug + '.jpg');
       if (fs.existsSync(pj)) { fs.copyFileSync(pj, path.join(out, 'video.jpg')); poster = 'video.jpg'; }
     }
-    const data = { festa: { ...festa, ano: Number(ano) }, crianca: { ...c, ...(video ? { video, videoPoster: poster } : {}), fotos: fotos.map(f => 'fotos/' + f) } };
+    const data = { festa: { ...festa, ano: Number(ano) }, crianca: { ...c, ...(foco[c.slug] != null ? { foco: foco[c.slug] } : {}), ...(video ? { video, videoPoster: poster } : {}), fotos: fotos.map(f => 'fotos/' + f) } };
     fs.writeFileSync(path.join(out, 'index.html'),
       tpl.replace('__TITLE__', `${c.nome} · ${festa.tema || festa.titulo}`).replace('__DATA__', safe(data)));
     console.log(`✔ dist/${ano}/${c.slug}/  (${fotos.length} foto(s))`);
