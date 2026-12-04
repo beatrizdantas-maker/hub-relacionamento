@@ -253,3 +253,9 @@ select option{background:#150f3d;color:#fff}
 .cv .cnome span{font-family:var(--sign);text-transform:uppercase;line-height:1;white-space:nowrap;font-size:min(6cqw,calc(52cqw/var(--n)));
   background:linear-gradient(180deg,#fff7c2,#ffd23f 50%,#e0a010);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 .3cqw 0 #5b3a00) drop-shadow(0 0 1cqw #0008)}
 @media print{.modal{display:none}}
+
+/* ---------- plaquinhas (admin) ---------- */
+.pqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.pqc{margin:0;background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.pqc canvas{width:100%;height:auto;aspect-ratio:1/1;border-radius:8px;display:block;background:#fff}
+.pqc figcaption{margin-top:6px;font-size:.85rem}.pqc .btn{padding:5px 8px;font-size:.75rem;margin-top:4px}
