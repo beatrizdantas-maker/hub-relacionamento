@@ -17,7 +17,8 @@ async function carregar(){
   if(!r.ok){ erro='Não foi possível carregar as respostas ('+r.status+').'; return false; }
   rows=await r.json();
   try{ const c=await fetch(`${SB.url}/rest/v1/configuracao_site?select=virada&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const cj=c.ok?await c.json():[]; virada=cj[0]?cj[0].virada:null; }catch(e){ virada=null; }
-  try{ const f=await fetch(`${SB.url}/rest/v1/album_fotos?select=id,crianca_slug,caminho&ano=eq.${F.ano}&order=criado_em.asc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); fotosDb=f.ok?await f.json():[]; }catch(e){ fotosDb=[]; }
+  try{ const pr=await fetch(`${SB.url}/rest/v1/admins?select=papel`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const pj=pr.ok?await pr.json():[]; papel=(pj[0]&&pj[0].papel)||'admin'; if(papel==='fotos'&&aba==='respostas') aba='album'; }catch(e){ papel='admin'; }
+  try{ const f=await fetch(`${SB.url}/rest/v1/album_fotos?select=id,crianca_slug,caminho,origem,autor,oculta,criado_em&ano=eq.${F.ano}&order=criado_em.asc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); fotosDb=f.ok?await f.json():[]; }catch(e){ fotosDb=[]; }
   try{ const f=await fetch(`${SB.url}/rest/v1/cartas_professora?select=crianca_slug,texto&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const cj=f.ok?await f.json():[]; cartasDb={}; cj.forEach(x=>cartasDb[x.crianca_slug]=x.texto); }catch(e){ cartasDb={}; }
   try{ const m=await fetch(`${SB.url}/rest/v1/mensagens_crianca?select=id,crianca_slug,nome,texto,aprovada,status,motivo,criado_em&ano=eq.${F.ano}&order=criado_em.desc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); msgs=m.ok?await m.json():[]; }catch(e){ msgs=[]; }
   return true;
@@ -28,9 +29,10 @@ async function acaoMsg(id,metodo,corpo){
   await carregar(); view();
 }
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
-const abas = () => { const pend=msgs.filter(m=>m.status==='revisao').length;
-  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['cartas','Palavras da professora'],['virada','Virada do site']].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
-let virada=null, msgVirada='', fotosDb=[], cartasDb={}, selSlug='', msgAlb='', msgCarta='';
+const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['qr','QR da festa'],['cartas','Palavras da professora'],['virada','Virada do site']];
+  const lista = papel==='fotos' ? todas.filter(([k])=>k==='album'||k==='qr') : todas;
+  return `<div class="filt" role="tablist" aria-label="Seção">${lista.map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+let papel='admin', virada=null, msgVirada='', fila=[], abrirFila=-1, qrMsg='', fotosDb=[], cartasDb={}, selSlug='', msgAlb='', msgCarta='';
 const TK=()=>ss.get('abc-admin-token');
 const H=(extra)=>({apikey:SB.anonKey,Authorization:'Bearer '+TK(),...(extra||{})});
 const slugSel=()=>selSlug&&K.some(c=>c.slug===selSlug)?selSlug:(K[0]||{}).slug;
@@ -40,38 +42,90 @@ function reduzir(file){ return new Promise((ok,no)=>{ const img=new Image(), u=U
   img.onload=()=>{ const s=Math.min(1,1600/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
     cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(u); cv.toBlob(b=>b?ok(b):no(),'image/jpeg',.85); };
   img.onerror=()=>{ URL.revokeObjectURL(u); no(); }; img.src=u; }); }
-async function enviarFotos(files){
-  const slug=slugSel(); let n=0, falhas=0;
-  for(const file of files){
-    try{ const blob=await reduzir(file), id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)), caminho=`${F.ano}/${slug}/${id}.jpg`;
-      const r=await fetch(`${SB.url}/storage/v1/object/album/${caminho}`,{method:'POST',headers:H({'Content-Type':'image/jpeg'}),body:blob});
-      if(!r.ok) throw 0;
-      const r2=await fetch(`${SB.url}/rest/v1/album_fotos`,{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({ano:F.ano,crianca_slug:slug,caminho})});
-      if(!r2.ok) throw 0; const j=await r2.json(); fotosDb.push({id:j[0].id,crianca_slug:slug,caminho}); n++;
-    }catch(e){ falhas++; }
-  }
-  msgAlb=`${n} foto(s) enviada(s)`+(falhas?`; ${falhas} não consegui enviar (use fotos JPG, PNG ou WEBP).`:'.'); viewAlbum();
+const norm2 = s => ' '+norm(s).replace(/[^a-z0-9]+/g,' ').trim()+' ';
+function acharPorNome(arquivo){
+  const nm=norm2(arquivo.replace(/\.[^.]+$/,'')), achou=new Set();
+  K.forEach(c=>{ const t=norm(c.nome).replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean); if(!t.length) return;
+    const cand=[t.join(' ')]; if(t.length>2) cand.push(t.slice(0,2).join(' '));
+    if(cand.some(x=>nm.includes(' '+x+' '))) achou.add(c.slug); });
+  // se um nome curto casar com varias criancas de nome mais longo, mantem so as de nome mais especifico
+  return achou;
+}
+function adicionarArquivos(fs){
+  fs.filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)).forEach(f=>fila.push({file:f,url:URL.createObjectURL(f),slugs:acharPorNome(f.name),busca:''}));
+  const rej=fs.length-fs.filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type)).length;
+  msgAlb=rej?`${rej} arquivo(s) ignorado(s): use fotos JPG, PNG ou WEBP.`:''; viewAlbum();
+}
+async function publicarFila(){
+  let n=0, falhas=0; const feitas=[];
+  for(let i=0;i<fila.length;i++){ const it=fila[i]; if(!it.slugs.size) continue;
+    try{ const blob=await reduzir(it.file), id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)), caminho=`${F.ano}/${[...it.slugs][0]}/${id}.jpg`;
+      const r=await fetch(`${SB.url}/storage/v1/object/album/${caminho}`,{method:'POST',headers:H({'Content-Type':'image/jpeg'}),body:blob}); if(!r.ok) throw 0;
+      const r2=await fetch(`${SB.url}/rest/v1/album_fotos`,{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify([...it.slugs].map(s=>({ano:F.ano,crianca_slug:s,caminho,origem:'escola'})))}); if(!r2.ok) throw 0;
+      (await r2.json()).forEach(x=>fotosDb.push({id:x.id,crianca_slug:x.crianca_slug,caminho,origem:'escola',autor:null,oculta:false,criado_em:x.criado_em})); n++; feitas.push(i);
+    }catch(e){ falhas++; } }
+  fila=fila.filter((_,i)=>!feitas.includes(i));
+  msgAlb=`${n} foto(s) publicada(s)`+(falhas?`; ${falhas} não consegui enviar (ficaram na fila).`:'.'); viewAlbum();
 }
 async function apagarFoto(id){ const f=fotosDb.find(x=>x.id===id); if(!f) return;
-  try{ await fetch(`${SB.url}/storage/v1/object/album/${f.caminho}`,{method:'DELETE',headers:H()}); await fetch(`${SB.url}/rest/v1/album_fotos?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:H()}); fotosDb=fotosDb.filter(x=>x.id!==id); msgAlb='Foto apagada.'; }catch(e){ msgAlb='Não consegui apagar.'; } viewAlbum(); }
+  try{ await fetch(`${SB.url}/rest/v1/album_fotos?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:H()}); fotosDb=fotosDb.filter(x=>x.id!==id);
+    if(!fotosDb.some(x=>x.caminho===f.caminho)) await fetch(`${SB.url}/storage/v1/object/album/${f.caminho}`,{method:'DELETE',headers:H()});
+    msgAlb='Foto apagada.'; }catch(e){ msgAlb='Não consegui apagar.'; } viewAlbum(); }
+async function ocultarFoto(id,oculta){ try{ const r=await fetch(`${SB.url}/rest/v1/album_fotos?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:H({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({oculta})}); if(r.ok){ const f=fotosDb.find(x=>x.id===id); if(f) f.oculta=oculta; msgAlb=oculta?'Foto ocultada.':'Foto visível de novo.'; } else msgAlb='Não consegui alterar.'; }catch(e){ msgAlb='Não consegui alterar.'; } viewAlbum(); }
+const faceBtn=(c,on)=>`<button type="button" class="face ${on?'on':''}" data-fs="${esc(c.slug)}" aria-pressed="${on}">${c.foto?`<img src="${esc(c.foto)}" alt="" loading="lazy">`:`<span class="em">${esc(c.emoji||'★')}</span>`}<b>${esc(c.nome)}</b></button>`;
 function viewAlbum(){
   const slug=slugSel(), minhas=fotosDb.filter(f=>f.crianca_slug===slug), com=new Set(fotosDb.map(f=>f.crianca_slug)).size;
+  const conv=Object.values(fotosDb.filter(f=>f.origem==='convidado').reduce((m,f)=>{ (m[f.caminho]=m[f.caminho]||{...f,slugs:[],ids:[]}).slugs.push(f.crianca_slug); m[f.caminho].ids.push(f.id); return m; },{}));
+  const prontas=fila.length&&fila.every(i=>i.slugs.size);
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
   <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Álbum</h1></header>
   <div class="wrap">${abas()}
   ${SB?'':'<p class="card demo">Modo demonstração: o álbum só funciona com o banco de dados ligado.</p>'}
   <section class="card sum"><div class="big"><b>${com}</b> de ${K.length} crianças com fotos no álbum</div>
     <p class="priv">As fotos aparecem na seção Álbum da página da criança depois da virada do site.</p>
-    <label for="as" style="display:block;margin-top:12px;font-weight:800">Criança</label><select id="as">${optsCriancas()}</select>
-    <label for="af" style="display:block;margin-top:12px;font-weight:800">Enviar fotos (várias de uma vez)</label>
+    <label for="af" style="display:block;margin-top:12px;font-weight:800">1. Escolha as fotos (várias de uma vez)</label>
     <input id="af" type="file" accept="image/jpeg,image/png,image/webp" multiple ${SB?'':'disabled'}>
+    <p class="priv">Dica: se o nome do arquivo tiver o nome da criança (ex.: "Bettina 01.jpg" ou "Denis e Ruy.jpg"), eu já marco quem aparece. Foto com várias crianças entra no álbum de todas.</p>
     <p class="okmsg" id="am" role="status">${esc(msgAlb)}</p></section>
-  <h3 style="margin:18px 0 8px">Fotos de ${esc(nomeDe(slug))} (${minhas.length})</h3>
-  <div class="agrid">${minhas.map(f=>`<figure><img src="${esc(urlFoto(f.caminho))}" alt="" loading="lazy"><button class="btn alt" type="button" data-df="${esc(f.id)}">Apagar</button></figure>`).join('')||'<p class="priv">Nenhuma foto ainda.</p>'}</div></div>`;
+  ${fila.length?`<h3 style="margin:18px 0 8px">2. Marque quem aparece em cada foto</h3>
+  <ul class="alist fila">${fila.map((it,i)=>`<li class="msgitem"><div class="fitem"><img src="${esc(it.url)}" alt="" class="fthumb"><div class="fbody"><p class="priv" style="margin:0">${esc(it.file.name)}</p>
+    <p class="chips">${[...it.slugs].map(s=>`<button type="button" class="chip" data-fx="${i}:${esc(s)}">${esc(nomeDe(s))} ✕</button>`).join('')||'<span class="pill">Ninguém marcado</span>'}</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn alt" type="button" data-fm="${i}">${abrirFila===i?'Fechar':'Marcar crianças'}</button>${i>0&&it.slugs.size===0&&fila[0].slugs.size?`<button class="btn alt" type="button" data-fc="${i}">Copiar da 1ª foto</button>`:''}<button class="btn alt" type="button" data-fr="${i}">Tirar da fila</button></div></div></div>
+    ${abrirFila===i?`<input type="search" class="fq" data-fi="${i}" placeholder="Buscar criança" value="${esc(it.busca||'')}"><div class="faces">${K.filter(c=>!it.busca||norm(c.nome).includes(norm(it.busca))).map(c=>faceBtn(c,it.slugs.has(c.slug)).replace('data-fs="','data-fs="'+i+':')).join('')}</div>`:''}</li>`).join('')}</ul>
+  <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="apub" type="button" ${prontas&&SB?'':'disabled'}>Publicar ${fila.length} foto(s) no álbum</button>${prontas?'':'<span class="priv">Marque pelo menos uma criança em cada foto.</span>'}</div>`:''}
+  <h3 style="margin:22px 0 8px">Fotos de ${esc(nomeDe(slug))} (${minhas.length})</h3>
+  <label for="as" class="sr">Criança</label><select id="as">${optsCriancas()}</select>
+  <div class="agrid" style="margin-top:10px">${minhas.map(f=>`<figure><img src="${esc(urlFoto(f.caminho))}" alt="" loading="lazy" ${f.oculta?'style="opacity:.35"':''}><button class="btn alt" type="button" data-df="${esc(f.id)}">Apagar</button></figure>`).join('')||'<p class="priv">Nenhuma foto ainda.</p>'}</div>
+  <h3 style="margin:22px 0 8px">Enviadas por convidados (${conv.length})</h3>
+  <div class="agrid">${conv.map(f=>`<figure><img src="${esc(urlFoto(f.caminho))}" alt="" loading="lazy" ${f.oculta?'style="opacity:.35"':''}><p class="priv" style="margin:4px 0">${esc(f.slugs.map(nomeDe).join(', '))}${f.autor?' · por '+esc(f.autor):''}</p>
+    <button class="btn alt" type="button" data-ho="${esc(f.ids.join(','))}" data-v="${f.oculta?'0':'1'}">${f.oculta?'Mostrar':'Ocultar'}</button><button class="btn alt" type="button" data-dg="${esc(f.ids.join(','))}">Apagar</button></figure>`).join('')||'<p class="priv">Nenhuma foto de convidado ainda.</p>'}</div></div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;msgAlb='';msgCarta='';view();});
   $('#as').onchange=e=>{selSlug=e.target.value;msgAlb='';viewAlbum();};
-  $('#af').onchange=e=>{ const fs=[...e.target.files]; if(fs.length){ $('#am').textContent='Enviando…'; enviarFotos(fs); } };
+  $('#af').onchange=e=>{ const fs=[...e.target.files]; if(fs.length) adicionarArquivos(fs); };
+  document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fm; abrirFila=abrirFila===i?-1:i; viewAlbum(); });
+  document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{ const [i,s]=b.dataset.fx.split(':'); fila[+i].slugs.delete(s); viewAlbum(); });
+  document.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fc; fila[i].slugs=new Set(fila[0].slugs); viewAlbum(); });
+  document.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.fr; URL.revokeObjectURL(fila[i].url); fila.splice(i,1); abrirFila=-1; viewAlbum(); });
+  document.querySelectorAll('[data-fs]').forEach(b=>b.onclick=()=>{ const [i,s]=b.dataset.fs.split(':'); const it=fila[+i]; it.slugs.has(s)?it.slugs.delete(s):it.slugs.add(s); const y=scrollY; viewAlbum(); scrollTo(0,y); });
+  document.querySelectorAll('.fq').forEach(q=>q.oninput=()=>{ fila[+q.dataset.fi].busca=q.value; const p=q.selectionStart; viewAlbum(); const n=document.querySelector('.fq'); if(n){ n.focus(); n.setSelectionRange(p,p); } });
+  if($('#apub')) $('#apub').onclick=()=>{ $('#apub').disabled=true; $('#apub').textContent='Publicando…'; publicarFila(); };
   document.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure) apagarFoto(b.dataset.df); else { b.dataset.sure='1'; b.textContent='Confirmar: apagar'; } });
+  document.querySelectorAll('[data-ho]').forEach(b=>b.onclick=async()=>{ for(const id of b.dataset.ho.split(',')) await ocultarFoto(id,b.dataset.v==='1'); });
+  document.querySelectorAll('[data-dg]').forEach(b=>b.onclick=async()=>{ if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Confirmar: apagar'; return; } for(const id of b.dataset.dg.split(',')) await apagarFoto(id); });
+}
+function viewQr(){
+  const base=location.origin+location.pathname.replace(/admin\/?$/,'');
+  const link=s=>`${base}enviar-foto/${s?'?c='+s:''}`;
+  $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
+  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>QR da festa</h1></header>
+  <div class="wrap">${abas()}
+  <section class="card sum"><p class="priv">Quem escanear abre a página para enviar fotos da festa. A foto entra no álbum de cada criança marcada, na hora. Imprima o QR geral para cartazes e o QR de cada criança para o ingresso ou o convite.</p>
+    <div class="qrg"><figure class="qrc"><img src="../qr/geral.svg" alt="QR geral"><figcaption><b>QR geral (cartaz)</b><br><span class="priv">${esc(link(''))}</span><br><a href="../qr/geral.svg" download="qr-geral.svg">Baixar</a></figcaption></figure></div>
+    <div class="row" style="justify-content:flex-start"><button class="btn alt" type="button" id="qimp">Imprimir esta página</button></div></section>
+  <h3 style="margin:18px 0 8px">QR de cada criança</h3>
+  <div class="qrg">${K.map(c=>`<figure class="qrc"><img src="../qr/${esc(c.slug)}.svg" alt="QR de ${esc(c.nome)}" loading="lazy"><figcaption><b>${esc(c.nome)}</b><br><a href="../qr/${esc(c.slug)}.svg" download="qr-${esc(c.slug)}.svg">Baixar</a></figcaption></figure>`).join('')}</div></div>`;
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;view();});
+  $('#qimp').onclick=()=>window.print();
 }
 async function salvarCarta(slug,texto){
   try{ const r = texto.trim()
@@ -170,7 +224,8 @@ function view(){
   if(aba==='mensagens') return viewMsgs();
   if(aba==='virada') return viewVirada();
   if(aba==='album') return viewAlbum();
-  if(aba==='cartas') return viewCartas();
+  if(aba==='qr') return viewQr();
+  if(aba==='cartas'&&papel!=='fotos') return viewCartas();
   const m=porCrianca(); const ok=K.filter(c=>m[c.slug]).length; const pct=Math.round(ok/K.length*100);
   const pend=K.filter(c=>!m[c.slug]);
   const lista=K.filter(c=>(filtro==='todos'||(filtro==='ok'?m[c.slug]:!m[c.slug]))&&(!busca||norm(c.nome).includes(norm(busca))));
