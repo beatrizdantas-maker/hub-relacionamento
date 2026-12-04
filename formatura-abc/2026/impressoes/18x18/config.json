@@ -19,6 +19,12 @@
   0.4,
   0.075
  ],
- "tamanhoPx": 2126,
- "tamanhoCm": 18
+ "tamanhoPx": [
+  2126,
+  2126
+ ],
+ "tamanhoCm": [
+  18,
+  18
+ ]
 }

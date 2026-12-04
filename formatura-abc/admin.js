@@ -229,7 +229,11 @@ function csv(){
   a.href=URL.createObjectURL(blob); a.download=`respostas-${F.ano}.csv`; a.click();
 }
 async function copiar(txt,btn){ const old=btn.textContent; try{ await navigator.clipboard.writeText(txt); btn.textContent='Copiado!'; }catch(e){ btn.textContent='Selecione e copie abaixo'; $('#copia').hidden=false; $('#copia').value=txt; $('#copia').select(); } setTimeout(()=>btn.textContent=old,2000); }
-// ---------- Plaquinhas dos formandos (18 x 18 cm, 2126 px, 300 dpi) ----------
+// ---------- Impressoes por tamanho (cada formato: <ano>/impressoes/<formato>/ com moldura.webp + config.json) ----------
+const FORMATOS=[
+  {id:'18x18',titulo:'18 × 18 cm · Plaquinha do formando',desc:'Foto, QR Code do vídeo da criança e nome, sobre a moldura fixa. O QR leva para a página da criança, na seção Cinema do parque.'},
+  {id:'18x26',titulo:'18 × 26 cm · Moldura vertical',desc:'Foto da criança no círculo e o nome na faixa azul, sobre a moldura fixa.'}
+];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
 const crcT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
 const crc32=(u8,c=0xFFFFFFFF)=>{ for(let i=0;i<u8.length;i++) c=crcT[(c^u8[i])&255]^(c>>>8); return c; };
@@ -237,39 +241,42 @@ const u32=n=>new Uint8Array([n>>>24&255,n>>>16&255,n>>>8&255,n&255]);
 const le32=n=>new Uint8Array([n&255,n>>>8&255,n>>>16&255,n>>>24&255]);
 const le16=n=>new Uint8Array([n&255,n>>>8&255]);
 const cat=parts=>{ let n=0; parts.forEach(p=>n+=p.length); const o=new Uint8Array(n); let k=0; parts.forEach(p=>{o.set(p,k);k+=p.length;}); return o; };
-let PQ=null, pqMsg='', pqBusy=false;
-const pqDir=()=>`../${F.ano}/plaquinha/`;
-async function pqLoad(){
-  if(PQ&&PQ.ano===F.ano) return PQ;
-  const cfg=await (await fetch(pqDir()+'config.json')).json();
-  let ros={}; try{ ros=await (await fetch(pqDir()+'rosto.json')).json(); }catch(e){}
-  const frame=await loadImg(pqDir()+'moldura.webp');
+let PQ={}, pqBusy=false;
+const pqDir=f=>`../${F.ano}/impressoes/${f}/`;
+async function pqLoad(f){
+  if(PQ[f]&&PQ[f].ano===F.ano) return PQ[f];
+  const base=pqDir(f), cfg=await (await fetch(base+'config.json')).json();
+  let ros={}; try{ ros=await (await fetch(`../${F.ano}/impressoes/rosto.json`)).json(); }catch(e){}
+  const frame=await loadImg(base+'moldura.webp');
   try{ if(!document.getElementById('pqfont')){ const l=document.createElement('link'); l.id='pqfont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&display=swap'; document.head.appendChild(l); } await document.fonts.load('900 100px "Playfair Display"'); }catch(e){}
-  PQ={ano:F.ano,cfg,ros,frame,fotos:{},qrs:{}}; return PQ;
+  const tp=cfg.tamanhoPx, dim=Array.isArray(tp)?tp:[tp,tp];
+  return PQ[f]={ano:F.ano,id:f,cfg,ros,frame,fotos:PQ.__fotos||(PQ.__fotos={}),qrs:{},W:dim[0],H:dim[1],cm:cfg.tamanhoCm||[18,18]};
 }
-const pqUrl=c=>`${PQ.cfg.urlBase}/${F.ano}/${c.slug}/${PQ.cfg.sufixoVideo||''}`;
-async function pqDesenhar(c,canvas,size){
-  const P=PQ, cfg=P.cfg; size=size||cfg.tamanhoPx; canvas.width=canvas.height=size;
-  const x=canvas.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,size,size); x.imageSmoothingQuality='high';
+const pqUrl=(P,c)=>`${P.cfg.urlBase}/${F.ano}/${c.slug}/${P.cfg.sufixoVideo||''}`;
+async function pqDesenhar(P,c,canvas,escala){
+  const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
+  const x=canvas.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.imageSmoothingQuality='high';
   // 1) fotografia (atras da moldura): do peito para cima, rosto centralizado, sem esticar
-  const [fx,fy,fw,fh]=cfg.fotoJanela.map(v=>v*size), asp=fw/fh, pad=size*0.004;
+  const [fx,fy,fw,fh]=[cfg.fotoJanela[0]*W,cfg.fotoJanela[1]*H,cfg.fotoJanela[2]*W,cfg.fotoJanela[3]*H], asp=fw/fh, pad=W*0.004;
   if(c.foto){
     const img=P.fotos[c.slug]||(P.fotos[c.slug]=await loadImg(c.foto)); const nw=img.naturalWidth, nh=img.naturalHeight;
-    const r=P.ros[c.slug]||{x:.5,y:.3,w:.27};
-    const cw=Math.min(nw,3.0*r.w*nw,nh*asp), ch=cw/asp;
+    const r=P.ros[c.slug]||{x:.5,y:.3,w:.27}, k=cfg.qrJanela?3.0:3.4;
+    const cw=Math.min(nw,k*r.w*nw,nh*asp), ch=cw/asp;
     const sx=Math.max(0,Math.min(nw-cw,r.x*nw-cw/2)), sy=Math.max(0,Math.min(nh-ch,r.y*nh-0.45*ch));
     x.drawImage(img,sx,sy,cw,ch,fx-pad,fy-pad,fw+2*pad,fh+2*pad);
   } else { x.fillStyle='#e8e0f5'; x.fillRect(fx,fy,fw,fh); }
   // 2) moldura fixa
-  x.drawImage(P.frame,0,0,size,size);
-  // 3) QR Code (preto sobre branco, margem de 4 modulos ja inclusa no SVG), centralizado, sem efeitos
-  const [qx,qy,qw,qh]=cfg.qrJanela.map(v=>v*size), qs0=Math.min(qw,qh)*0.96, qc=P.qrs[c.slug]||(P.qrs[c.slug]=await loadImg(pqDir()+'qr/'+c.slug+'.svg'));
-  const mod=Math.floor(qs0/qc.naturalWidth)||1, qs=mod>=3?mod*qc.naturalWidth:qs0; // modulos de tamanho inteiro (nitidez)
-  x.fillStyle='#fff'; x.fillRect(qx,qy,qw,qh); x.imageSmoothingEnabled=false; x.drawImage(qc,qx+(qw-qs)/2,qy+(qh-qs)/2,qs,qs); x.imageSmoothingEnabled=true;
-  // 4) nome na faixa vermelha
-  const [nx,ny,nw2,nh2]=cfg.nomeFaixa.map(v=>v*size); let fs2=nh2*0.82; const fam='"Playfair Display", Georgia, "Times New Roman", serif';
+  x.drawImage(P.frame,0,0,W,H);
+  // 3) QR Code (se a moldura tiver): preto sobre branco, margem de 4 modulos ja inclusa no SVG, centralizado, sem efeitos
+  if(cfg.qrJanela){
+    const [qx,qy,qw,qh]=[cfg.qrJanela[0]*W,cfg.qrJanela[1]*H,cfg.qrJanela[2]*W,cfg.qrJanela[3]*H], qs0=Math.min(qw,qh)*0.96, qc=P.qrs[c.slug]||(P.qrs[c.slug]=await loadImg(pqDir(P.id)+'qr/'+c.slug+'.svg'));
+    const mod=Math.floor(qs0/qc.naturalWidth)||1, qs=mod>=3?mod*qc.naturalWidth:qs0; // modulos de tamanho inteiro (nitidez)
+    x.fillStyle='#fff'; x.fillRect(qx,qy,qw,qh); x.imageSmoothingEnabled=false; x.drawImage(qc,qx+(qw-qs)/2,qy+(qh-qs)/2,qs,qs); x.imageSmoothingEnabled=true;
+  }
+  // 4) nome na faixa
+  const [nx,ny,nw2,nh2]=[cfg.nomeFaixa[0]*W,cfg.nomeFaixa[1]*H,cfg.nomeFaixa[2]*W,cfg.nomeFaixa[3]*H]; let fs2=nh2*0.82; const fam='"Playfair Display", Georgia, "Times New Roman", serif';
   x.font=`900 ${fs2}px ${fam}`; while(x.measureText(c.nome).width>nw2*0.84&&fs2>8){ fs2-=1; x.font=`900 ${fs2}px ${fam}`; }
-  x.textAlign='center'; x.textBaseline='middle'; x.shadowColor='rgba(45,0,0,.65)'; x.shadowBlur=size*0.004; x.shadowOffsetY=size*0.0025;
+  x.textAlign='center'; x.textBaseline='middle'; x.shadowColor='rgba(45,0,0,.65)'; x.shadowBlur=W*0.004; x.shadowOffsetY=W*0.0025;
   x.fillStyle='#fff6dc'; x.fillText(c.nome,nx+nw2/2,ny+nh2/2+fs2*0.04); x.shadowColor='transparent';
 }
 const canvasBlob=(cv,tipo,q)=>new Promise(ok=>cv.toBlob(ok,tipo,q));
@@ -286,55 +293,57 @@ function zipar(arqs){ // ZIP sem compressao: [{nome,dados}]
   const cd=cat(cen), fim=cat([le32(0x06054b50),le16(0),le16(0),le16(arqs.length),le16(arqs.length),le32(cd.length),le32(off),le16(0)]);
   return new Blob([...loc,cd,fim],{type:'application/zip'});
 }
-function pdfar(jpegs,wpx){ // 1 pagina por plaquinha, 18 x 18 cm (510.236 pt)
-  const enc=new TextEncoder(), pt=(18/2.54*72).toFixed(3), partes=[], offs=[]; let pos=0;
+function pdfar(jpegs,wpx,hpx,cm){ // 1 pagina por arte, no tamanho real em cm
+  const enc=new TextEncoder(), pw=(cm[0]/2.54*72).toFixed(3), ph=(cm[1]/2.54*72).toFixed(3), partes=[], offs=[]; let pos=0;
   const add=p=>{ const u=typeof p==='string'?enc.encode(p):p; partes.push(u); pos+=u.length; };
   const obj=(n,fn)=>{ offs[n]=pos; add(`${n} 0 obj\n`); fn(); add('\nendobj\n'); };
   add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'); const n=jpegs.length;
   obj(1,()=>add('<< /Type /Catalog /Pages 2 0 R >>'));
   obj(2,()=>add(`<< /Type /Pages /Count ${n} /Kids [${jpegs.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`));
   jpegs.forEach((j,i)=>{ const p=3+i*3, c=p+1, im=p+2;
-    obj(p,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pt} ${pt}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${c} 0 R >>`));
-    const cs=`q ${pt} 0 0 ${pt} 0 0 cm /Im0 Do Q`; obj(c,()=>add(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
-    obj(im,()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${wpx} /Height ${wpx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); add(j); add('\nendstream'); }); });
+    obj(p,()=>add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${c} 0 R >>`));
+    const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`; obj(c,()=>add(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(im,()=>{ add(`<< /Type /XObject /Subtype /Image /Width ${wpx} /Height ${hpx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${j.length} >>\nstream\n`); add(j); add('\nendstream'); }); });
   const total=3+n*3, xr=pos; add(`xref\n0 ${total}\n0000000000 65535 f \n`); for(let i=1;i<total;i++) add(String(offs[i]).padStart(10,'0')+' 00000 n \n');
   add(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`); return new Blob(partes,{type:'application/pdf'});
 }
 const baixar=(blob,nome)=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); };
-const slugArq=c=>`plaquinha-${F.ano}-${c.slug}`;
-async function pqConferirQr(c,cv){ try{ if(!('BarcodeDetector' in window)) return ''; const r=await new BarcodeDetector({formats:['qr_code']}).detect(cv); return r&&r[0]&&r[0].rawValue===pqUrl(c)?'✓ QR conferido':'⚠ QR não conferiu'; }catch(e){ return ''; } }
-async function pqTodas(tipo){
-  if(pqBusy) return; pqBusy=true; const st=$('#pqst'), cv=document.createElement('canvas');
-  try{ await pqLoad(); const arqs=[], jpegs=[];
-    for(let i=0;i<K.length;i++){ const c=K[i]; st.textContent=`Gerando ${i+1} de ${K.length}: ${c.nome}…`; await pqDesenhar(c,cv);
-      if(tipo==='zip') arqs.push({nome:slugArq(c)+'.png',dados:await pngComDpi(cv)}); else jpegs.push(new Uint8Array(await (await canvasBlob(cv,'image/jpeg',0.95)).arrayBuffer())); }
+const slugArq=(f,c)=>`impressao-${f}-${F.ano}-${c.slug}`;
+async function pqConferirQr(P,c,cv){ try{ if(!P.cfg.qrJanela||!('BarcodeDetector' in window)) return ''; const r=await new BarcodeDetector({formats:['qr_code']}).detect(cv); return r&&r[0]&&r[0].rawValue===pqUrl(P,c)?'✓ QR conferido':'⚠ QR não conferiu'; }catch(e){ return ''; } }
+async function pqTodas(f,tipo){
+  if(pqBusy) return; pqBusy=true; const st=$('#pqst-'+f), cv=document.createElement('canvas');
+  try{ const P=await pqLoad(f), arqs=[], jpegs=[];
+    for(let i=0;i<K.length;i++){ const c=K[i]; st.textContent=`Gerando ${i+1} de ${K.length}: ${c.nome}…`; await pqDesenhar(P,c,cv);
+      if(tipo==='zip') arqs.push({nome:slugArq(f,c)+'.png',dados:await pngComDpi(cv)}); else jpegs.push(new Uint8Array(await (await canvasBlob(cv,'image/jpeg',0.95)).arrayBuffer())); }
     st.textContent='Montando o arquivo…';
-    if(tipo==='zip') baixar(zipar(arqs),`plaquinhas-${F.ano}.zip`); else baixar(pdfar(jpegs,PQ.cfg.tamanhoPx),`plaquinhas-${F.ano}-18x18cm.pdf`);
-    st.textContent=`Pronto: ${K.length} plaquinhas.`;
+    if(tipo==='zip') baixar(zipar(arqs),`impressoes-${f}-${F.ano}.zip`); else baixar(pdfar(jpegs,P.W,P.H,P.cm),`impressoes-${f}-${F.ano}-${P.cm[0]}x${P.cm[1]}cm.pdf`);
+    st.textContent=`Pronto: ${K.length} artes.`;
   }catch(e){ st.textContent='Não foi possível gerar agora. Atualize a página e tente de novo.'; }
   pqBusy=false;
 }
-async function pqVer(slug){
-  const c=K.find(k=>k.slug===slug); await pqLoad(); const m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,80vh,640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p><div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${PQ.cfg.tamanhoPx}×${PQ.cfg.tamanhoPx})</button></div></div>`;
+async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
+async function pqVer(f,slug){
+  const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p><div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
-  await pqDesenhar(c,cv); $('#pqchk').textContent=(await pqConferirQr(c,cv))||('Link do QR: '+pqUrl(c));
-  $('#pqpng').onclick=async()=>baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(c)+'.png');
+  await pqDesenhar(P,c,cv); $('#pqchk').textContent=(await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):'');
+  $('#pqpng').onclick=()=>pqPng(f,slug);
 }
 async function viewPlaq(){
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
   <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header>
   <div class="wrap">${abas()}
-  <section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">18 × 18 cm · Plaquinha do formando</h2><p class="priv">Uma plaquinha de 18 × 18 cm por formando (2126 × 2126 px, 300 dpi): foto, QR Code do vídeo da criança e nome, sobre a moldura fixa. O QR leva para a página da criança, na seção Cinema do parque.</p>
-    <div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="pqzip">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" id="pqpdf">PDF para impressão (18 × 18 cm)</button></div>
-    <p class="priv" id="pqst" role="status">${esc(pqMsg)}</p></section>
-  <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b><br><button class="btn alt" type="button" data-pv="${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${esc(c.slug)}">PNG</button></figcaption></figure>`).join('')}</div></div>`;
+  ${FORMATOS.map(fm=>`<section class="card sum" data-fmt="${fm.id}"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc} Exportação em 300 dpi, no tamanho real de impressão.</p>
+    <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-pz="${fm.id}">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" data-pp="${fm.id}">PDF para impressão (${fm.id.replace('x',' × ')} cm)</button></div>
+    <p class="priv" id="pqst-${fm.id}" role="status"></p>
+    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b><br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;view();});
-  $('#pqzip').onclick=()=>pqTodas('zip'); $('#pqpdf').onclick=()=>pqTodas('pdf');
-  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>pqVer(b.dataset.pv));
-  document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=async()=>{ const c=K.find(k=>k.slug===b.dataset.pd); await pqLoad(); const cv=document.createElement('canvas'); await pqDesenhar(c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(c)+'.png'); });
-  try{ await pqLoad(); for(const cv of document.querySelectorAll('canvas[data-pc]')){ if(aba!=='plaq') return; await pqDesenhar(K.find(k=>k.slug===cv.dataset.pc),cv,360); } }catch(e){ $('#pqst').textContent='Moldura da plaquinha não encontrada para esta edição.'; }
+  document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pz,'zip'));
+  document.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pp,'pdf'));
+  document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pv.split(':'); pqVer(f,s); });
+  document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pd.split(':'); pqPng(f,s); });
+  for(const fm of FORMATOS){ try{ const P=await pqLoad(fm.id); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
 }
 function view(){
   if(aba==='mensagens') return viewMsgs();
