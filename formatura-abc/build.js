@@ -12,6 +12,7 @@ fs.mkdirSync(dist, { recursive: true });
 for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'enviarfoto.js', 'logo.png','moldura.webp', 'noite-moldura.webp', 'baile-moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
 
 // cache-bust: acrescenta ?v=<hash> em css/js referenciados nas paginas geradas
+if (fs.existsSync(path.join(root,'fontes'))) fs.cpSync(path.join(root,'fontes'), path.join(dist,'fontes'), { recursive: true });
 const H = f => require('crypto').createHash('md5').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
 const bust = html => html.replace(/(src|href)="((?:\.\.\/|\.\/)*)(styles\.css|app\.js|perguntas\.js|questionario\.js|admin\.js|enviarfoto\.js)"/g, (m, a, p, f) => `${a}="${p}${f}?v=${H(f)}"`);
 const edicoes = {};

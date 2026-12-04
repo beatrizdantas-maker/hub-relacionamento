@@ -1,0 +1,13 @@
+{
+  "composicao": true,
+  "tamanhoPx": [6260, 7677],
+  "tamanhoCm": [53, 65],
+  "dpi": 300,
+  "fundo": "fundo.webp",
+  "primeiroPlano": "primeiro-plano.webp",
+  "primeiroPlanoY": 0.5750944,
+  "ancora": [0.502, 0.2495],
+  "nomeCampo": [0.5, 0.725, 0.37, 0.085],
+  "nomeFonte": 0.1,
+  "versao": 1
+}
