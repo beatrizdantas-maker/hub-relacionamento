@@ -16,7 +16,6 @@ if(F.supabase && F.supabase.url && F.supabase.anonKey){
 }
 function fase(){
   let q = new URLSearchParams(location.search).get('fase');
-  try{ q = q || sessionStorage.getItem('fase'); }catch(e){}
   if(q==='convite'||q==='recordacoes') return q;
   let fim = virada;
   if(!fim || isNaN(fim)){ fim = new Date(F.data); fim.setDate(fim.getDate()+1); fim.setHours(0,0,0,0); }
@@ -171,8 +170,6 @@ const recordacoes = `
 
 $('#app').innerHTML = hero + (rec ? recordacoes : convite);
 
-$('#debug').innerHTML = `Ver: <a href="#" data-f="convite">${f==='convite'?'<b>convite</b>':'convite'}</a><a href="#" data-f="recordacoes">${f==='recordacoes'?'<b>recordações</b>':'recordações'}</a>`;
-$('#debug').onclick = e=>{ const a=e.target.closest('a[data-f]'); if(!a) return; e.preventDefault(); try{sessionStorage.setItem('fase',a.dataset.f)}catch(x){} location.reload(); };
 
 // ---------- mensagens para a criança (aparecem só depois de aprovadas na área admin) ----------
 const SB = F.supabase && F.supabase.url && F.supabase.anonKey ? F.supabase : null;
