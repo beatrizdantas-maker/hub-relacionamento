@@ -59,7 +59,7 @@ const hero = `
   ${fotos6.length>1?`<div class="dots">${fotos6.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''}
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
-  ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#cinema">Cinema</a><a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#futuro">Futuro</a>'
+  ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#convite">Convite</a><a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#turma">Turma</a><a href="#videos">Vídeos</a>'
   : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a><a href="#mensagens">Mensagens</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
@@ -74,7 +74,6 @@ const cinema = (titulo)=>`<section id="cinema"><h2>${titulo}</h2>
       : `<div class="ph"><div class="play">▶</div><p>O vídeo da ${esc(C.nome)} entra aqui</p></div>`}</div>
   </div></section>`;
 
-const uploader = `<label class="dropzone" for="up">Tirou fotos ou vídeos? Envie para o álbum<small>Protótipo: a foto fica só no seu aparelho.</small></label><input type="file" id="up" accept="image/*,video/*" multiple hidden>`;
 
 const programacao = !(F.eventos||[]).length ? '' : `<section id="programacao"><h2>Programação do ABC</h2>
   <div class="prog">${F.eventos.map(e=>{const q=parte(e.quando);return `<article class="evt ${esc(e.cor||'pink')}${e.destaque?' main':''}">
@@ -124,21 +123,50 @@ const convite = `
 
 // ---------- Recordações ----------
 const marks=['★','✦','♥','✺','☺','✿'];
-const album = C.fotos.length
-  ? C.fotos.map(p=>`<div class="tile"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></div>`).join('')
-  : marks.map((m,i)=>`<div class="tile"><div class="ph" style="background:linear-gradient(135deg,${['#FF4FA3','#5B8CFF','#2EE6C5'][i%3]},${C.cor})">${m}</div></div>`).join('');
+const sbH = F.supabase ? {apikey:F.supabase.anonKey, Authorization:'Bearer '+F.supabase.anonKey} : null;
+async function sget(q){ if(!sbH) return []; try{ const ac=new AbortController(), t=setTimeout(()=>ac.abort(),3000); const r=await fetch(`${F.supabase.url}/rest/v1/${q}`,{headers:sbH,signal:ac.signal}); clearTimeout(t); return r.ok?await r.json():[]; }catch(e){ return []; } }
+let cartaTxt = C.recado||'', albumDb = [];
+if(rec){
+  const sl=encodeURIComponent(C.slug);
+  const [cr,ar] = await Promise.all([sget(`cartas_professora?select=texto&ano=eq.${F.ano}&crianca_slug=eq.${sl}`), sget(`album_fotos?select=caminho&ano=eq.${F.ano}&crianca_slug=eq.${sl}&order=criado_em.asc`)]);
+  if(cr[0]&&cr[0].texto) cartaTxt=cr[0].texto;
+  albumDb = ar.map(x=>`${F.supabase.url}/storage/v1/object/public/album/${x.caminho}`);
+}
+const fotosAlbum = [...C.fotos, ...albumDb];
+const album = fotosAlbum.length
+  ? fotosAlbum.map(p=>`<a class="tile" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('')
+  : `<p class="priv" style="column-span:all">As fotos do álbum de ${esc(C.nome)} aparecem aqui em breve.</p>`;
+const turmaFotos = F.turmaFotos||[];
+const turmaSec = `<section id="turma"><h2>Minha turma</h2>${turmaFotos.length
+  ? `<div class="turma">${turmaFotos.map(p=>`<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto da turma" loading="lazy"></a>`).join('')}</div>`
+  : '<p class="priv">A foto da turma aparece aqui em breve.</p>'}</section>`;
+const vidEmbed = v => { const u=v.url||''; let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+  if(m) return `<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${esc(v.titulo||'Vídeo')}" allow="fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  if(m) return `<iframe src="https://drive.google.com/file/d/${m[1]}/preview" title="${esc(v.titulo||'Vídeo')}" allow="fullscreen" allowfullscreen loading="lazy"></iframe>`;
+  return `<video controls playsinline preload="metadata" src="${esc(u)}"></video>`; };
+const videosFesta = F.videosFesta||[];
+const videosSec = `<section id="videos"><h2>Vídeos da festa</h2>${videosFesta.length
+  ? videosFesta.map(v=>`<div class="vfesta"><div class="video">${vidEmbed(v)}</div>${v.titulo?`<p class="vt">${esc(v.titulo)}</p>`:''}</div>`).join('')
+  : '<p class="priv">Os vídeos apresentados na festa entram aqui depois da formatura.</p>'}</section>`;
+const conviteRec = `<section id="convite"><h2>O convite</h2>
+  <div class="invline"><p class="big">${esc((F.convite||{}).titulo||'')}</p><p>${esc((F.convite||{}).texto||'')}</p></div>
+  <div class="ticket"><div class="main"><small>Ingresso VIP</small><h3>${esc(C.nome)}</h3>
+    <p class="ev">${esc(F.evento||'Formatura do ABC')}${F.subtitulo?' · '+esc(F.subtitulo):''}</p>
+    <dl><div><dt>Data</dt><dd>${dia} ${mes}</dd></div><div><dt>Portões</dt><dd>${hora}</dd></div><div><dt>Dia</dt><dd>${esc(semana.split('-')[0])}</dd></div></dl>
+    <p class="where"><b>${esc(F.local)}</b></p></div>
+    <div class="stub"><b>${esc(F.escola)}<br>${ano}</b><div class="bar"></div></div></div></section>`;
+
 const recordacoes = `
 <div class="wrap">
-  <section><p class="sub">O dia no Dream Park foi mágico. Aqui ficam guardadas as lembranças da ${esc(C.nome)}.</p></section>
-  <section id="album"><h2>Álbum do parque</h2>${uploader}<div class="album" id="mural">${album}</div></section>
+  <section><p class="sub">Aqui ficam guardadas as lembranças de ${esc(C.nome)} na formatura do ABC.</p></section>
+  <section id="album"><h2>Álbum</h2><div class="album" id="mural">${album}</div></section>
   ${player}
-  ${cinema('Relembre o convite')}
-  <section id="carta"><h2>Palavras da professora</h2><div class="letter">${esc(C.recado||('Em breve, uma mensagem especial da professora para '+C.nome+'.'))}</div></section>
+  ${conviteRec}
+  <section id="carta"><h2>Palavras da professora</h2><div class="letter">${esc(cartaTxt||('Em breve, uma mensagem especial da professora para '+C.nome+'.'))}</div></section>
   ${msgSec}
-  <section id="futuro" class="future"><h2>Ingresso para o futuro</h2>
-    <div class="ticket"><div class="main"><small>Cápsula do tempo</small><h3>${esc(C.nome)}</h3>
-      <p class="ev">Válido no 18º aniversário</p><p class="where">Mensagens guardadas com carinho para serem abertas no futuro.</p></div>
-      <div class="stub"><b>Dream Park<br>${ano}</b><div class="bar"></div></div></div></section>
+  ${turmaSec}
+  ${videosSec}
 </div>`;
 
 $('#app').innerHTML = hero + (rec ? recordacoes : convite);
@@ -196,7 +224,6 @@ if(!rec){
     const ics=`BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\nSUMMARY:${F.evento||'Formatura do ABC'} - ${C.nome}\nDTSTART:${g(D)}\nDTEND:${g(en)}\nLOCATION:${F.local}${F.endereco?' - '+F.endereco:''}\nEND:VEVENT\nEND:VCALENDAR`;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='dream-park.ics';a.click();};
 }else{
-  $('#up').onchange=e=>{[...e.target.files].forEach(file=>{const u=URL.createObjectURL(file);const el=document.createElement('div');el.className='tile';
-    el.innerHTML=file.type.startsWith('video')?`<video src="${u}" controls playsinline></video>`:`<img src="${u}" alt="Foto enviada">`;$('#mural').prepend(el);});};
+  void 0;
 }
 })();
