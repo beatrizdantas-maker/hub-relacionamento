@@ -262,7 +262,7 @@ const pqUrl=(P,c)=>`${P.cfg.urlBase}/${F.ano}/${c.slug}/${P.cfg.sufixoVideo||''}
 const lsGet=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-aj',{}))[slug]||{});
-const pqNomeComp=c=>((lsGet('abc-pq-nomes',{}))[c.slug]??String(c.nome)).toLocaleUpperCase('pt-BR');
+const pqNomeComp=c=>((lsGet('abc-pq-nomes',{}))[c.slug]??nomeImp(c.nome)).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo, quando já consta na lista)
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
 async function pqComp(P,c,canvas,escala){
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
