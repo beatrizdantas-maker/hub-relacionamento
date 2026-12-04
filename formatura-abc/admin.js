@@ -1,5 +1,12 @@
 (function(){
-const {festa:F, criancas:K} = window.SITE; const STEPS = window.PERGUNTAS;
+const STEPS = window.PERGUNTAS;
+// Admin unico (/admin/): cada edicao (ano/tema/turma) e uma pasta em formatura-abc/<ano>/; o seletor escolhe qual administrar.
+const EDS = window.SITE.edicoes || {[window.SITE.festa.ano]:{festa:window.SITE.festa,criancas:window.SITE.criancas}};
+const ANOS = Object.keys(EDS).sort();
+let anoSel=null; try{ anoSel=new URLSearchParams(location.search).get('ano')||localStorage.getItem('abc-ano'); }catch(e){}
+if(!EDS[anoSel]) anoSel=ANOS[ANOS.length-1];
+try{ localStorage.setItem('abc-ano',anoSel); }catch(e){}
+const F=EDS[anoSel].festa, K=EDS[anoSel].criancas.map(c=>({...c,foto:c.foto&&window.SITE.edicoes?c.foto.replace('../','../'+anoSel+'/'):c.foto}));
 const $ = (s,r=document)=>r.querySelector(s);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -31,7 +38,9 @@ async function acaoMsg(id,metodo,corpo){
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
 const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['qr','QR da festa'],['cartas','Palavras da professora'],['virada','Virada do site']];
   const lista = papel==='fotos' ? todas.filter(([k])=>k==='album'||k==='qr') : todas;
-  return `<div class="filt" role="tablist" aria-label="Seção">${lista.map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+  const sel = ANOS.length>1 ? `<div class="filt" style="align-items:center"><label for="selAno" class="priv" style="margin:0 8px 0 0">Edição:</label><select id="selAno">${ANOS.map(y=>`<option value="${y}"${y===anoSel?' selected':''}>${y} · ${esc(EDS[y].festa.tema||EDS[y].festa.titulo||'')}</option>`).join('')}</select></div>` : '';
+  return sel+`<div class="filt" role="tablist" aria-label="Seção">${lista.map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+document.addEventListener('change',e=>{ if(e.target&&e.target.id==='selAno'){ try{localStorage.setItem('abc-ano',e.target.value)}catch(x){} location.href=location.pathname+'?ano='+e.target.value; } });
 let papel='admin', virada=null, msgVirada='', fila=[], abrirFila=-1, qrMsg='', fotosDb=[], cartasDb={}, selSlug='', msgAlb='', msgCarta='';
 const TK=()=>ss.get('abc-admin-token');
 const H=(extra)=>({apikey:SB.anonKey,Authorization:'Bearer '+TK(),...(extra||{})});
@@ -114,16 +123,16 @@ function viewAlbum(){
   document.querySelectorAll('[data-dg]').forEach(b=>b.onclick=async()=>{ if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='Confirmar: apagar'; return; } for(const id of b.dataset.dg.split(',')) await apagarFoto(id); });
 }
 function viewQr(){
-  const base=location.origin+location.pathname.replace(/admin\/?$/,'');
+  const base=location.origin+location.pathname.replace(/admin\/?$/,'')+F.ano+'/';
   const link=s=>`${base}enviar-foto/${s?'?c='+s:''}`;
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
   <span class="tag" style="margin-top:14px">Área administrativa</span><h1>QR da festa</h1></header>
   <div class="wrap">${abas()}
   <section class="card sum"><p class="priv">Quem escanear abre a página para enviar fotos da festa. A foto entra no álbum de cada criança marcada, na hora. Imprima o QR geral para cartazes e o QR de cada criança para o ingresso ou o convite.</p>
-    <div class="qrg"><figure class="qrc"><img src="../qr/geral.svg" alt="QR geral"><figcaption><b>QR geral (cartaz)</b><br><span class="priv">${esc(link(''))}</span><br><a href="../qr/geral.svg" download="qr-geral.svg">Baixar</a></figcaption></figure></div>
+    <div class="qrg"><figure class="qrc"><img src="../${F.ano}/qr/geral.svg" alt="QR geral"><figcaption><b>QR geral (cartaz)</b><br><span class="priv">${esc(link(''))}</span><br><a href="../${F.ano}/qr/geral.svg" download="qr-geral.svg">Baixar</a></figcaption></figure></div>
     <div class="row" style="justify-content:flex-start"><button class="btn alt" type="button" id="qimp">Imprimir esta página</button></div></section>
   <h3 style="margin:18px 0 8px">QR de cada criança</h3>
-  <div class="qrg">${K.map(c=>`<figure class="qrc"><img src="../qr/${esc(c.slug)}.svg" alt="QR de ${esc(c.nome)}" loading="lazy"><figcaption><b>${esc(c.nome)}</b><br><a href="../qr/${esc(c.slug)}.svg" download="qr-${esc(c.slug)}.svg">Baixar</a></figcaption></figure>`).join('')}</div></div>`;
+  <div class="qrg">${K.map(c=>`<figure class="qrc"><img src="../${F.ano}/qr/${esc(c.slug)}.svg" alt="QR de ${esc(c.nome)}" loading="lazy"><figcaption><b>${esc(c.nome)}</b><br><a href="../${F.ano}/qr/${esc(c.slug)}.svg" download="qr-${esc(c.slug)}.svg">Baixar</a></figcaption></figure>`).join('')}</div></div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;view();});
   $('#qimp').onclick=()=>window.print();
 }
