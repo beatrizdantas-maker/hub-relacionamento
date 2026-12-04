@@ -69,8 +69,8 @@ const player = !C.musica ? '' : `
 
 const cinema = (titulo)=>`<section id="cinema"><h2>${titulo}</h2>
   <div class="cinema">${bulbs('t')}
-    <div class="video">${C.video
-      ? `<video controls playsinline ${(C.videoPoster||F.videoPoster)?`poster="${esc(C.videoPoster||F.videoPoster)}"`:''} src="${esc(C.video)}"></video>`
+    <div class="video">${(C.video||F.videoCinema)
+      ? `<video controls playsinline preload="metadata" ${(C.videoPoster||F.videoPoster)?`poster="${esc(C.videoPoster||F.videoPoster)}"`:''} src="${esc(C.video||F.videoCinema)}"></video>`
       : `<div class="ph"><div class="play">▶</div><p>O vídeo da ${esc(C.nome)} entra aqui</p></div>`}</div>
   </div></section>`;
 
