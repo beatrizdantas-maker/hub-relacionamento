@@ -10,6 +10,7 @@ const safe = o => JSON.stringify(o).replace(/</g, '\\u003c');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'enviarfoto.js', 'logo.png','moldura.webp', 'noite-moldura.webp', 'baile-moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
+const edicoes = {};
 const anos = fs.readdirSync(root).filter(d => /^\d{4}$/.test(d) && fs.existsSync(path.join(root, d, 'festa.json'))).sort();
 if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2026/) com festa.json encontrada.');
 for (const ano of anos) {
@@ -65,10 +66,11 @@ for (const ano of anos) {
   // questionario unico (todos os pais) e area administrativa
   const lista = criancas.map(c => ({ slug: c.slug, nome: c.nome, emoji: c.emoji, foto: primeiraFoto[c.slug] || '' }));
   const fAno = { ...festa, ano: Number(ano) };
-  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['admin', 'admin', 'Administração'], ['enviar-foto', 'enviarfoto', 'Fotos da festa']]) {
+  edicoes[ano] = { festa: fAno, criancas: lista };
+  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['enviar-foto', 'enviarfoto', 'Fotos da festa']]) {
     fs.mkdirSync(path.join(dist, ano, pasta), { recursive: true });
     fs.writeFileSync(path.join(dist, ano, pasta, 'index.html'),
-      tplQ.replace('__TITLE__', `${titulo} ${ano} · ${festa.tema || festa.titulo}`).replace('__JS__', js).replace('__DATA__', safe({ festa: fAno, criancas: lista })));
+      tplQ.replace('__TITLE__', `${titulo} ${ano} · ${festa.tema || festa.titulo}`).replace('__JS__', js).replace('__DATA__', safe({ festa: fAno, criancas: lista })).split('__ROOT__').join('../../'));
   }
   console.log(`✔ dist/${ano}/questionario/  e  dist/${ano}/admin/  (${lista.length} criancas)`);
   // QR codes (gerados uma vez, ver 2026/qr/): copiados para dist/<ano>/qr/
@@ -84,6 +86,16 @@ for (const ano of anos) {
     console.log(`✔ dist/${alias}/questionario/  (atalho do questionario ${ano})`);
   }
 }
+// Admin unico, fora de qualquer ano: /admin/ (seletor de edicao dentro da pagina). /<ano>/admin/ so redireciona.
+fs.mkdirSync(path.join(dist, 'admin'), { recursive: true });
+const ultimo = edicoes[anos[anos.length - 1]];
+fs.writeFileSync(path.join(dist, 'admin', 'index.html'),
+  tplQ.replace('__TITLE__', 'Administração · UNICA Master').replace('__JS__', 'admin').replace('__DATA__', safe({ festa: ultimo.festa, criancas: ultimo.criancas, edicoes })).split('__ROOT__').join('../'));
+for (const ano of anos) {
+  fs.mkdirSync(path.join(dist, ano, 'admin'), { recursive: true });
+  fs.writeFileSync(path.join(dist, ano, 'admin', 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../../admin/?ano=${ano}"><script>location.replace('../../admin/?ano=${ano}')</script>`);
+}
+console.log(`✔ dist/admin/  (edicoes: ${anos.join(', ')})`);
 const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da UNICA</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
 fs.writeFileSync(path.join(dist, 'index.html'), nada);
 for (const ano of anos) { fs.mkdirSync(path.join(dist, ano), { recursive: true }); fs.writeFileSync(path.join(dist, ano, 'index.html'), nada); }
