@@ -41,7 +41,11 @@
 "miguelleopoldo": 18,
 "miguellira": 11,
 "olivia": 16,
-"otavio": 14,
+"otavio": {
+"x": 33,
+"y": 19,
+"z": 130
+},
 "pedro": 21,
 "ravi": 17,
 "ruy": 22,
