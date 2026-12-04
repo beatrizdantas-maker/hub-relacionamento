@@ -15,6 +15,14 @@ if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2026/) com festa.j
 for (const ano of anos) {
   const base = path.join(root, ano);
   const festa = JSON.parse(fs.readFileSync(path.join(base, 'festa.json'), 'utf8'));
+  // video do Cinema do parque (igual para todas as criancas): 2026/cinema/video.mp4 (+ poster.jpg opcional)
+  const cDir = path.join(base, 'cinema');
+  if (fs.existsSync(path.join(cDir, 'video.mp4'))) {
+    fs.mkdirSync(path.join(dist, ano, 'cinema'), { recursive: true });
+    fs.copyFileSync(path.join(cDir, 'video.mp4'), path.join(dist, ano, 'cinema', 'video.mp4'));
+    festa.videoCinema = '../cinema/video.mp4';
+    if (fs.existsSync(path.join(cDir, 'poster.jpg'))) { fs.copyFileSync(path.join(cDir, 'poster.jpg'), path.join(dist, ano, 'cinema', 'poster.jpg')); festa.videoPoster = '../cinema/poster.jpg'; }
+  }
   // fotos da turma (pasta turma/): copiadas uma vez e usadas por todas as paginas
   const tDir = path.join(base, 'turma');
   festa.turmaFotos = [];
