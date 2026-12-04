@@ -32,7 +32,8 @@
       "quando": "2026-12-12T19:30:00-03:00",
       "texto": "Uma celebração especial para encerrar, com alegria, esta linda etapa!",
       "cor": "pink",
-      "destaque": true
+      "destaque": true,
+      "convite": "baile-moldura.webp"
     }
   ],
   "contagem": {
