@@ -223,3 +223,18 @@ footer{padding:34px 0 60px;text-align:center;color:var(--muted);font-size:.88rem
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .agrid figure{margin:0}.agrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block}.agrid .btn{width:100%;margin-top:6px;padding:6px}
 select option{background:#150f3d;color:#fff}
+
+/* escolha de criancas por rostinho (pagina de envio de fotos e admin) */
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:12px;max-height:340px;overflow:auto;padding:4px}
+.face{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 4px;border-radius:14px;border:2px solid var(--line);background:var(--glass);color:var(--ink);font:inherit;cursor:pointer}
+.face img,.face .em{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:center 15%;display:grid;place-items:center;background:#ffffff22;font-size:1.6rem}
+.face b{font-size:.74rem;line-height:1.15;text-align:center}
+.face.on{border-color:var(--yellow);background:#ffd23f33;box-shadow:0 0 0 2px #ffd23f88}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.chip{border:0;border-radius:999px;padding:6px 12px;background:var(--yellow);color:var(--night);font:inherit;font-weight:800;font-size:.8rem;cursor:pointer}
+
+.fitem{display:flex;gap:12px;align-items:flex-start}.fthumb{width:84px;height:110px;object-fit:cover;border-radius:8px;flex:none}.fbody{flex:1;min-width:0}
+.fila .faces{max-height:260px}
+.qrg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qrc{margin:0;background:#fff;color:#150f3d;border-radius:12px;padding:10px;text-align:center;font-size:.8rem}.qrc img{width:100%;display:block}.qrc a{color:#2a1b6e}.qrc .priv{color:#555;word-break:break-all}
+@media print{body{background:#fff}.fhead,.filt,.sum .row,footer,.debug{display:none}.qrc{break-inside:avoid;border:1px solid #ccc}}

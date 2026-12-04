@@ -9,7 +9,7 @@ const IMG = /\.(jpe?g|png|webp|gif)$/i;
 const safe = o => JSON.stringify(o).replace(/</g, '\\u003c');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
-for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'logo.png','moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
+for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'enviarfoto.js', 'logo.png','moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
 const anos = fs.readdirSync(root).filter(d => /^\d{4}$/.test(d) && fs.existsSync(path.join(root, d, 'festa.json'))).sort();
 if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2026/) com festa.json encontrada.');
 for (const ano of anos) {
@@ -26,6 +26,7 @@ for (const ano of anos) {
     }
   }
   const criancas = JSON.parse(fs.readFileSync(path.join(base, 'criancas.json'), 'utf8'));
+  const primeiraFoto = {};
   for (const c of criancas) {
     const out = path.join(dist, ano, c.slug);
     fs.mkdirSync(out, { recursive: true });
@@ -36,6 +37,7 @@ for (const ano of anos) {
       fs.mkdirSync(path.join(out, 'fotos'), { recursive: true });
       for (const f of fotos) fs.copyFileSync(path.join(src, f), path.join(out, 'fotos', f));
     }
+    if (fotos[0]) primeiraFoto[c.slug] = '../' + c.slug + '/fotos/' + fotos[0];
     const vid = path.join(base, 'videos', c.slug + '.mp4');
     let video = '', poster = '';
     if (fs.existsSync(vid)) {
@@ -50,14 +52,20 @@ for (const ano of anos) {
     console.log(`✔ dist/${ano}/${c.slug}/  (${fotos.length} foto(s))`);
   }
   // questionario unico (todos os pais) e area administrativa
-  const lista = criancas.map(c => ({ slug: c.slug, nome: c.nome, emoji: c.emoji }));
+  const lista = criancas.map(c => ({ slug: c.slug, nome: c.nome, emoji: c.emoji, foto: primeiraFoto[c.slug] || '' }));
   const fAno = { ...festa, ano: Number(ano) };
-  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['admin', 'admin', 'Administração']]) {
+  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['admin', 'admin', 'Administração'], ['enviar-foto', 'enviarfoto', 'Fotos da festa']]) {
     fs.mkdirSync(path.join(dist, ano, pasta), { recursive: true });
     fs.writeFileSync(path.join(dist, ano, pasta, 'index.html'),
       tplQ.replace('__TITLE__', `${titulo} ${ano} · ${festa.tema || festa.titulo}`).replace('__JS__', js).replace('__DATA__', safe({ festa: fAno, criancas: lista })));
   }
   console.log(`✔ dist/${ano}/questionario/  e  dist/${ano}/admin/  (${lista.length} criancas)`);
+  // QR codes (gerados uma vez, ver 2026/qr/): copiados para dist/<ano>/qr/
+  const qrDir = path.join(base, 'qr');
+  if (fs.existsSync(qrDir)) {
+    fs.mkdirSync(path.join(dist, ano, 'qr'), { recursive: true });
+    for (const f of fs.readdirSync(qrDir)) fs.copyFileSync(path.join(qrDir, f), path.join(dist, ano, 'qr', f));
+  }
   // endereco antigo do questionario (ja enviado aos pais): mesma pagina, respostas gravadas no ano real da festa
   for (const alias of (festa.questionarioAlias || [])) {
     fs.mkdirSync(path.join(dist, String(alias), 'questionario'), { recursive: true });
