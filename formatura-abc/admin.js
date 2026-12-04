@@ -17,6 +17,8 @@ async function carregar(){
   if(!r.ok){ erro='Não foi possível carregar as respostas ('+r.status+').'; return false; }
   rows=await r.json();
   try{ const c=await fetch(`${SB.url}/rest/v1/configuracao_site?select=virada&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const cj=c.ok?await c.json():[]; virada=cj[0]?cj[0].virada:null; }catch(e){ virada=null; }
+  try{ const f=await fetch(`${SB.url}/rest/v1/album_fotos?select=id,crianca_slug,caminho&ano=eq.${F.ano}&order=criado_em.asc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); fotosDb=f.ok?await f.json():[]; }catch(e){ fotosDb=[]; }
+  try{ const f=await fetch(`${SB.url}/rest/v1/cartas_professora?select=crianca_slug,texto&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const cj=f.ok?await f.json():[]; cartasDb={}; cj.forEach(x=>cartasDb[x.crianca_slug]=x.texto); }catch(e){ cartasDb={}; }
   try{ const m=await fetch(`${SB.url}/rest/v1/mensagens_crianca?select=id,crianca_slug,nome,texto,aprovada,status,motivo,criado_em&ano=eq.${F.ano}&order=criado_em.desc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); msgs=m.ok?await m.json():[]; }catch(e){ msgs=[]; }
   return true;
 }
@@ -27,8 +29,73 @@ async function acaoMsg(id,metodo,corpo){
 }
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
 const abas = () => { const pend=msgs.filter(m=>m.status==='revisao').length;
-  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['virada','Virada do site']].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
-let virada=null, msgVirada='';
+  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['cartas','Palavras da professora'],['virada','Virada do site']].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+let virada=null, msgVirada='', fotosDb=[], cartasDb={}, selSlug='', msgAlb='', msgCarta='';
+const TK=()=>ss.get('abc-admin-token');
+const H=(extra)=>({apikey:SB.anonKey,Authorization:'Bearer '+TK(),...(extra||{})});
+const slugSel=()=>selSlug&&K.some(c=>c.slug===selSlug)?selSlug:(K[0]||{}).slug;
+const optsCriancas=()=>K.map(c=>`<option value="${esc(c.slug)}" ${c.slug===slugSel()?'selected':''}>${esc(c.nome)}</option>`).join('');
+const urlFoto=p=>`${SB.url}/storage/v1/object/public/album/${p}`;
+function reduzir(file){ return new Promise((ok,no)=>{ const img=new Image(), u=URL.createObjectURL(file);
+  img.onload=()=>{ const s=Math.min(1,1600/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(u); cv.toBlob(b=>b?ok(b):no(),'image/jpeg',.85); };
+  img.onerror=()=>{ URL.revokeObjectURL(u); no(); }; img.src=u; }); }
+async function enviarFotos(files){
+  const slug=slugSel(); let n=0, falhas=0;
+  for(const file of files){
+    try{ const blob=await reduzir(file), id=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2)), caminho=`${F.ano}/${slug}/${id}.jpg`;
+      const r=await fetch(`${SB.url}/storage/v1/object/album/${caminho}`,{method:'POST',headers:H({'Content-Type':'image/jpeg'}),body:blob});
+      if(!r.ok) throw 0;
+      const r2=await fetch(`${SB.url}/rest/v1/album_fotos`,{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({ano:F.ano,crianca_slug:slug,caminho})});
+      if(!r2.ok) throw 0; const j=await r2.json(); fotosDb.push({id:j[0].id,crianca_slug:slug,caminho}); n++;
+    }catch(e){ falhas++; }
+  }
+  msgAlb=`${n} foto(s) enviada(s)`+(falhas?`; ${falhas} não consegui enviar (use fotos JPG, PNG ou WEBP).`:'.'); viewAlbum();
+}
+async function apagarFoto(id){ const f=fotosDb.find(x=>x.id===id); if(!f) return;
+  try{ await fetch(`${SB.url}/storage/v1/object/album/${f.caminho}`,{method:'DELETE',headers:H()}); await fetch(`${SB.url}/rest/v1/album_fotos?id=eq.${encodeURIComponent(id)}`,{method:'DELETE',headers:H()}); fotosDb=fotosDb.filter(x=>x.id!==id); msgAlb='Foto apagada.'; }catch(e){ msgAlb='Não consegui apagar.'; } viewAlbum(); }
+function viewAlbum(){
+  const slug=slugSel(), minhas=fotosDb.filter(f=>f.crianca_slug===slug), com=new Set(fotosDb.map(f=>f.crianca_slug)).size;
+  $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
+  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Álbum</h1></header>
+  <div class="wrap">${abas()}
+  ${SB?'':'<p class="card demo">Modo demonstração: o álbum só funciona com o banco de dados ligado.</p>'}
+  <section class="card sum"><div class="big"><b>${com}</b> de ${K.length} crianças com fotos no álbum</div>
+    <p class="priv">As fotos aparecem na seção Álbum da página da criança depois da virada do site.</p>
+    <label for="as" style="display:block;margin-top:12px;font-weight:800">Criança</label><select id="as">${optsCriancas()}</select>
+    <label for="af" style="display:block;margin-top:12px;font-weight:800">Enviar fotos (várias de uma vez)</label>
+    <input id="af" type="file" accept="image/jpeg,image/png,image/webp" multiple ${SB?'':'disabled'}>
+    <p class="okmsg" id="am" role="status">${esc(msgAlb)}</p></section>
+  <h3 style="margin:18px 0 8px">Fotos de ${esc(nomeDe(slug))} (${minhas.length})</h3>
+  <div class="agrid">${minhas.map(f=>`<figure><img src="${esc(urlFoto(f.caminho))}" alt="" loading="lazy"><button class="btn alt" type="button" data-df="${esc(f.id)}">Apagar</button></figure>`).join('')||'<p class="priv">Nenhuma foto ainda.</p>'}</div></div>`;
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;msgAlb='';msgCarta='';view();});
+  $('#as').onchange=e=>{selSlug=e.target.value;msgAlb='';viewAlbum();};
+  $('#af').onchange=e=>{ const fs=[...e.target.files]; if(fs.length){ $('#am').textContent='Enviando…'; enviarFotos(fs); } };
+  document.querySelectorAll('[data-df]').forEach(b=>b.onclick=()=>{ if(b.dataset.sure) apagarFoto(b.dataset.df); else { b.dataset.sure='1'; b.textContent='Confirmar: apagar'; } });
+}
+async function salvarCarta(slug,texto){
+  try{ const r = texto.trim()
+    ? await fetch(`${SB.url}/rest/v1/cartas_professora?on_conflict=ano,crianca_slug`,{method:'POST',headers:H({'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({ano:F.ano,crianca_slug:slug,texto:texto.trim(),atualizado_em:new Date().toISOString()})})
+    : await fetch(`${SB.url}/rest/v1/cartas_professora?ano=eq.${F.ano}&crianca_slug=eq.${encodeURIComponent(slug)}`,{method:'DELETE',headers:H()});
+    if(!r.ok) return false; if(texto.trim()) cartasDb[slug]=texto.trim(); else delete cartasDb[slug]; return true; }catch(e){ return false; }
+}
+function viewCartas(){
+  const slug=slugSel(), n=K.filter(c=>cartasDb[c.slug]).length;
+  $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
+  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Palavras da professora</h1></header>
+  <div class="wrap">${abas()}
+  ${SB?'':'<p class="card demo">Modo demonstração: as cartas só funcionam com o banco de dados ligado.</p>'}
+  <section class="card sum"><div class="big"><b>${n}</b> de ${K.length} cartas escritas</div>
+    <p class="priv">A carta aparece na página da criança, na seção "Palavras da professora", depois da virada do site.</p>
+    <label for="cs" style="display:block;margin-top:12px;font-weight:800">Criança</label><select id="cs">${K.map(c=>`<option value="${esc(c.slug)}" ${c.slug===slug?'selected':''}>${cartasDb[c.slug]?'✓ ':''}${esc(c.nome)}</option>`).join('')}</select>
+    <label for="ct" style="display:block;margin-top:12px;font-weight:800">Carta</label>
+    <textarea id="ct" rows="9" maxlength="4000" ${SB?'':'disabled'}>${esc(cartasDb[slug]||'')}</textarea>
+    <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="btn" id="cb" type="button" ${SB?'':'disabled'}>Salvar carta</button></div>
+    <p class="okmsg" id="cm" role="status">${esc(msgCarta)}</p></section></div>`;
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;msgAlb='';msgCarta='';view();});
+  $('#cs').onchange=e=>{selSlug=e.target.value;msgCarta='';viewCartas();};
+  $('#cb').onclick=async()=>{ const ok=await salvarCarta(slug,$('#ct').value); msgCarta=ok?'Carta salva!':'Não consegui salvar. Entre novamente e tente de novo.'; viewCartas(); };
+}
 const padraoVirada=()=>{ const x=new Date(F.data); x.setDate(x.getDate()+1); x.setHours(0,0,0,0); return x; };
 const paraInput=dt=>{ const p=n=>String(n).padStart(2,'0'); return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}T${p(dt.getHours())}:${p(dt.getMinutes())}`; };
 const fmtLongo=dt=>dt.toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
@@ -102,6 +169,8 @@ async function copiar(txt,btn){ const old=btn.textContent; try{ await navigator.
 function view(){
   if(aba==='mensagens') return viewMsgs();
   if(aba==='virada') return viewVirada();
+  if(aba==='album') return viewAlbum();
+  if(aba==='cartas') return viewCartas();
   const m=porCrianca(); const ok=K.filter(c=>m[c.slug]).length; const pct=Math.round(ok/K.length*100);
   const pend=K.filter(c=>!m[c.slug]);
   const lista=K.filter(c=>(filtro==='todos'||(filtro==='ok'?m[c.slug]:!m[c.slug]))&&(!busca||norm(c.nome).includes(norm(busca))));
