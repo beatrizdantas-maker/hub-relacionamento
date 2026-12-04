@@ -10,6 +10,10 @@ const safe = o => JSON.stringify(o).replace(/</g, '\\u003c');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'enviarfoto.js', 'logo.png','moldura.webp', 'noite-moldura.webp', 'baile-moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
+
+// cache-bust: acrescenta ?v=<hash> em css/js referenciados nas paginas geradas
+const H = f => require('crypto').createHash('md5').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
+const bust = html => html.replace(/(src|href)="((?:\.\.\/|\.\/)*)(styles\.css|app\.js|perguntas\.js|questionario\.js|admin\.js|enviarfoto\.js)"/g, (m, a, p, f) => `${a}="${p}${f}?v=${H(f)}"`);
 const edicoes = {};
 const anos = fs.readdirSync(root).filter(d => /^\d{4}$/.test(d) && fs.existsSync(path.join(root, d, 'festa.json'))).sort();
 if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2026/) com festa.json encontrada.');
@@ -102,3 +106,6 @@ console.log(`✔ dist/admin/  (edicoes: ${anos.join(', ')})`);
 const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da UNICA</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
 fs.writeFileSync(path.join(dist, 'index.html'), nada);
 for (const ano of anos) { fs.mkdirSync(path.join(dist, ano), { recursive: true }); fs.writeFileSync(path.join(dist, ano, 'index.html'), nada); }
+
+// aplica o cache-bust em todas as paginas html geradas
+(function walk(d) { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) { if (n.name !== 'fotos') walk(p); } else if (n.name.endsWith('.html')) { const h = fs.readFileSync(p, 'utf8'), b = bust(h); if (b !== h) fs.writeFileSync(p, b); } } })(dist);
