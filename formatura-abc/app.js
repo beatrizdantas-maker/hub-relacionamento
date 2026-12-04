@@ -1,4 +1,4 @@
-(function(){
+(async function(){
 const {festa:F, crianca:C} = window.SITE;
 const $ = (s,r=document)=>r.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7,11 +7,19 @@ const store = {
   get(k,d){try{return JSON.parse(localStorage.getItem(KEY+k))??d}catch(e){return d}},
   set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v))}catch(e){}}
 };
+// Momento em que o convite vira o álbum: definido na área admin (banco); sem banco ou sem valor, usa o dia seguinte à festa.
+let virada = null;
+if(F.supabase && F.supabase.url && F.supabase.anonKey){
+  try{ const ac=new AbortController(), t=setTimeout(()=>ac.abort(),2500);
+    const r=await fetch(`${F.supabase.url}/rest/v1/configuracao_site?select=virada&ano=eq.${F.ano}`,{headers:{apikey:F.supabase.anonKey,Authorization:'Bearer '+F.supabase.anonKey},signal:ac.signal}); clearTimeout(t);
+    if(r.ok){ const j=await r.json(); if(j[0]&&j[0].virada) virada=new Date(j[0].virada); } }catch(e){}
+}
 function fase(){
   let q = new URLSearchParams(location.search).get('fase');
   try{ q = q || sessionStorage.getItem('fase'); }catch(e){}
   if(q==='convite'||q==='recordacoes') return q;
-  const fim = new Date(F.data); fim.setDate(fim.getDate()+1); fim.setHours(0,0,0,0);
+  let fim = virada;
+  if(!fim || isNaN(fim)){ fim = new Date(F.data); fim.setDate(fim.getDate()+1); fim.setHours(0,0,0,0); }
   return new Date() >= fim ? 'recordacoes' : 'convite';
 }
 const f = fase(), rec = f==='recordacoes';

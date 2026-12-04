@@ -16,6 +16,7 @@ async function carregar(){
   if(r.status===401||r.status===403){ ss.del('abc-admin-token'); erro='Sessão expirada ou sem permissão. Entre novamente.'; return false; }
   if(!r.ok){ erro='Não foi possível carregar as respostas ('+r.status+').'; return false; }
   rows=await r.json();
+  try{ const c=await fetch(`${SB.url}/rest/v1/configuracao_site?select=virada&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const cj=c.ok?await c.json():[]; virada=cj[0]?cj[0].virada:null; }catch(e){ virada=null; }
   try{ const m=await fetch(`${SB.url}/rest/v1/mensagens_crianca?select=id,crianca_slug,nome,texto,aprovada,status,motivo,criado_em&ano=eq.${F.ano}&order=criado_em.desc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); msgs=m.ok?await m.json():[]; }catch(e){ msgs=[]; }
   return true;
 }
@@ -26,7 +27,37 @@ async function acaoMsg(id,metodo,corpo){
 }
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
 const abas = () => { const pend=msgs.filter(m=>m.status==='revisao').length;
-  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')]].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+  return `<div class="filt" role="tablist" aria-label="Seção">${[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['virada','Virada do site']].map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
+let virada=null, msgVirada='';
+const padraoVirada=()=>{ const x=new Date(F.data); x.setDate(x.getDate()+1); x.setHours(0,0,0,0); return x; };
+const paraInput=dt=>{ const p=n=>String(n).padStart(2,'0'); return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}T${p(dt.getHours())}:${p(dt.getMinutes())}`; };
+const fmtLongo=dt=>dt.toLocaleString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+async function salvarVirada(valor){
+  const tk=ss.get('abc-admin-token'); if(!tk||!SB) return false;
+  try{
+    const r = valor
+      ? await fetch(`${SB.url}/rest/v1/configuracao_site?on_conflict=ano`,{method:'POST',headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({ano:F.ano,virada:valor,atualizado_em:new Date().toISOString()})})
+      : await fetch(`${SB.url}/rest/v1/configuracao_site?ano=eq.${F.ano}`,{method:'DELETE',headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}});
+    return r.ok;
+  }catch(e){ return false; }
+}
+function viewVirada(){
+  const atual=virada?new Date(virada):padraoVirada(), custom=!!virada, passou=new Date()>=atual;
+  $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
+  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Virada do site</h1></header>
+  <div class="wrap">${abas()}
+  ${SB?'':'<p class="card demo">Modo demonstração: a virada só pode ser definida com o banco de dados ligado.</p>'}
+  <section class="card sum"><p class="priv">Até o dia e a hora escolhidos, o link de cada criança mostra o <b>convite</b>. Depois, ele vira sozinho o <b>site das recordações</b> (álbum, cartas e mensagens).</p>
+    <div class="big" style="margin-top:12px"><span>${passou?'O site já virou em':'O site vira em'}</span><br><b style="font-size:1.35rem">${esc(fmtLongo(atual))}</b></div>
+    <p class="priv">${custom?'Data definida por você.':'Data padrão: meia-noite do dia seguinte à festa.'}</p>
+    <label for="vd" style="display:block;margin-top:14px;font-weight:800">Novo dia e hora</label>
+    <input id="vd" type="datetime-local" value="${paraInput(atual)}" style="max-width:280px">
+    <div class="row" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="vs" type="button" ${SB?'':'disabled'}>Salvar</button><button class="btn alt" id="vp" type="button" ${SB&&custom?'':'disabled'}>Voltar ao padrão</button></div>
+    <p class="okmsg" id="vm" role="status">${esc(msgVirada)}</p></section></div>`;
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;msgVirada='';view();});
+  $('#vs').onclick=async()=>{ const v=$('#vd').value; if(!v){ $('#vm').textContent='Escolha o dia e a hora.'; return; } const iso=new Date(v).toISOString(); const ok=await salvarVirada(iso); if(ok){ virada=iso; msgVirada='Salvo! As páginas das crianças já passam a usar esse horário.'; } else msgVirada='Não consegui salvar. Entre novamente e tente de novo.'; viewVirada(); };
+  $('#vp').onclick=async()=>{ const ok=await salvarVirada(null); if(ok){ virada=null; msgVirada='Voltou ao padrão (dia seguinte à festa, meia-noite).'; } else msgVirada='Não consegui voltar ao padrão.'; viewVirada(); };
+}
 function viewMsgs(){
   const pend=msgs.filter(m=>m.status==='revisao'), rec=msgs.filter(m=>m.status==='recusada'), ap=msgs.filter(m=>m.status==='publicada');
   const item=m=>`<li class="msgitem"><div class="msgtop"><b>${esc(nomeDe(m.crianca_slug))}</b> <span class="pill ${m.aprovada?'ok':''}">${m.status==='publicada'?'Publicada':'Oculta'}</span> <span class="priv">${fmt(m.criado_em)}</span></div>
@@ -70,6 +101,7 @@ function csv(){
 async function copiar(txt,btn){ const old=btn.textContent; try{ await navigator.clipboard.writeText(txt); btn.textContent='Copiado!'; }catch(e){ btn.textContent='Selecione e copie abaixo'; $('#copia').hidden=false; $('#copia').value=txt; $('#copia').select(); } setTimeout(()=>btn.textContent=old,2000); }
 function view(){
   if(aba==='mensagens') return viewMsgs();
+  if(aba==='virada') return viewVirada();
   const m=porCrianca(); const ok=K.filter(c=>m[c.slug]).length; const pct=Math.round(ok/K.length*100);
   const pend=K.filter(c=>!m[c.slug]);
   const lista=K.filter(c=>(filtro==='todos'||(filtro==='ok'?m[c.slug]:!m[c.slug]))&&(!busca||norm(c.nome).includes(norm(busca))));
