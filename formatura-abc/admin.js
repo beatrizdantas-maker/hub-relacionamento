@@ -263,6 +263,7 @@ async function pqLoad(f){
 const pqUrl=(P,c)=>`${P.cfg.urlBase}/${F.ano}/${c.slug}/${P.cfg.sufixoVideo||''}`;
 const lsGet=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+const pqLogoAj=f=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-logo',{}))[f]||{});
 const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-aj',{}))[slug]||{});
 const pqNomeComp=c=>((lsGet('abc-pq-nomes',{}))[c.slug]??nomeImp(c.nome)).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo, quando já consta na lista)
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
@@ -278,7 +279,7 @@ async function pqComp(P,c,canvas,escala){
     else x.drawImage(img,nx*W,ny*H,nw*W,nh*H);
   }
   if(P.pp) x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
-  if(P.logo){ const L=cfg.logo, lw=L.w*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,L.cx*W-lw/2,L.cy*H-lh/2,lw,lh); }
+  if(P.logo){ const L=cfg.logo, la=pqLogoAj(P.id), lw=L.w*la.esc*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,(L.cx+la.dx)*W-lw/2,(L.cy+la.dy)*H-lh/2,lw,lh); }
   // CAMADA 4: nome, Fredoka Bold 700, maiusculas, centralizado pelos limites reais das letras (com acentos)
   const nc=cfg.nomeCampo, cx=nc[0]*W, cy=nc[1]*H, bw=nc[2]*W, bh=nc[3]*H, nome=pqNomeComp(c), fam='Fredoka, sans-serif';
   let fs=H*cfg.nomeFonte, tm; x.textAlign='left'; x.textBaseline='alphabetic';
@@ -371,7 +372,7 @@ async function pqTodas(f,tipo){
 async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
 async function pqVer(f,slug){
   const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label><label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button></div></div>`;
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-0.3" max="0.3" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.3" max="0.5" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
   const pe=P.cfg.composicao?900/P.W:1; await pqDesenhar(P,c,cv,pe); $('#pqchk').textContent=P.cfg.composicao?pqAviso(P,c):((await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):''));
@@ -379,6 +380,9 @@ async function pqVer(f,slug){
     const sv=()=>{ const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t); redes(); };
     $('#pqdx').value=aj.dx; $('#pqdy').value=aj.dy; $('#pqes').value=aj.esc; ['pqdx','pqdy','pqes'].forEach(i=>$('#'+i).oninput=sv);
     $('#pqrs').onclick=()=>{ $('#pqdx').value=0; $('#pqdy').value=0; $('#pqes').value=1; sv(); };
+    if(P.cfg.logo){ const la=pqLogoAj(P.id); $('#pqlx').value=la.dx; $('#pqly').value=la.dy; $('#pqls').value=la.esc;
+      const lsv=()=>{ const t=lsGet('abc-pq-logo',{}); t[P.id]={dx:+$('#pqlx').value,dy:+$('#pqly').value,esc:+$('#pqls').value}; lsSet('abc-pq-logo',t); redes(); };
+      ['pqlx','pqly','pqls'].forEach(i=>$('#'+i).oninput=lsv); $('#pqlr').onclick=()=>{ $('#pqlx').value=0; $('#pqly').value=0; $('#pqls').value=1; lsv(); }; }
     $('#pqnm').onchange=()=>{ const nm=lsGet('abc-pq-nomes',{}); nm[slug]=$('#pqnm').value.trim(); lsSet('abc-pq-nomes',nm); $('#pqnm').value=pqNomeComp(c); redes(); }; }
   $('#pqpng').onclick=()=>pqPng(f,slug);
   if(P.cfg.composicao) $('#pqsv').onclick=async()=>{
@@ -387,6 +391,7 @@ async function pqVer(f,slug){
     $('#pqsvm').textContent='✓ Salvo!';
     const g=document.querySelector(`canvas[data-pc="${f}:${slug}"]`), gi=document.querySelector(`[data-pn="${slug}"]`);
     if(gi) gi.value=pqNomeComp(c); if(g) await pqDesenhar(P,c,g,360/P.W);
+    if(P.cfg.logo) for(const gc of document.querySelectorAll(`canvas[data-pc^="${f}:"]`)){ const sl=gc.dataset.pc.split(':')[1], ck=K.find(k=>k.slug===sl); if(ck&&sl!==slug) pqDesenhar(P,ck,gc,360/P.W); }
     setTimeout(fechar,500); };
 }
 let pqFmt=null;
