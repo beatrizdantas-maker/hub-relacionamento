@@ -284,10 +284,10 @@ async function pqComp(P,c,canvas,escala){
   if(P.pp) x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
   if(P.logo){ const L=cfg.logo, la=pqLogoAj(P.id), lw=L.w*la.esc*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,(L.cx+la.dx)*W-lw/2,(L.cy+la.dy)*H-lh/2,lw,lh); }
   // CAMADA 4: nome, Fredoka Bold 700, maiusculas, centralizado pelos limites reais das letras (com acentos)
-  const nc=cfg.nomeCampo, cx=nc[0]*W, cy=nc[1]*H, bw=nc[2]*W, bh=nc[3]*H, nome=pqNomeComp(c,cfg.nomeCompleto), fam='Fredoka, sans-serif';
+  const nome=pqNomeComp(c,cfg.nomeCompleto), fam='Fredoka, sans-serif';
   const pts=nome.split(/\s+/); let linhas=[nome];
   if(cfg.nomeCompleto&&nome.length>20&&pts.length>1){ let b=1,bd=1e9; for(let k=1;k<pts.length;k++){ const d=Math.abs(pts.slice(0,k).join(' ').length-pts.slice(k).join(' ').length); if(d<bd){bd=d;b=k;} } linhas=[pts.slice(0,b).join(' '),pts.slice(b).join(' ')]; }
-  const nl=linhas.length; let fs=H*cfg.nomeFonte; x.textAlign='left'; x.textBaseline='alphabetic';
+  const nl=linhas.length, nc=(nl>1&&cfg.nomeCampo2)||cfg.nomeCampo, cx=nc[0]*W, cy=nc[1]*H, bw=nc[2]*W, bh=nc[3]*H; let fs=H*cfg.nomeFonte; x.textAlign='left'; x.textBaseline='alphabetic';
   for(let i=0;i<60;i++){ x.font=`700 ${fs}px ${fam}`; let ok=fs*0.8*nl+(nl-1)*fs*0.22<=bh; for(const l of linhas){ const t=x.measureText(l); if(t.actualBoundingBoxLeft+t.actualBoundingBoxRight>bw) ok=false; } if(ok) break; fs*=0.97; }
   linhas.forEach((ln,li)=>{ const cyl=cy+(li-(nl-1)/2)*fs*1.02, tm=x.measureText(ln);
     const X=cx-(tm.actualBoundingBoxRight-tm.actualBoundingBoxLeft)/2, Y=cyl+(tm.actualBoundingBoxAscent-tm.actualBoundingBoxDescent)/2;
