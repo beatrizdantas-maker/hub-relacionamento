@@ -1,6 +1,6 @@
 {
   "composicao": true,
-  "fotoRotulo": "farda",
+  "fotoRotulo": "com a letra",
   "tamanhoPx": [
     2480,
     3508
@@ -13,10 +13,9 @@
   "fundo": "fundo.webp",
   "primeiroPlano": "primeiro-plano.webp",
   "primeiroPlanoY": 0.6650513112884835,
-  "recortes": "../53x65/recortes/",
   "ancora": [
     0.5,
-    0.12
+    0.285
   ],
   "nomeCampo": [
     0.5,
@@ -26,5 +25,5 @@
   ],
   "nomeFonte": 0.06,
   "nomeEstilo": "claro",
-  "versao": 1
+  "versao": 2
 }
