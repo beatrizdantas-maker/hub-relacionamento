@@ -246,11 +246,11 @@ let PQ={}, pqBusy=false;
 const pqDir=f=>`../${F.ano}/impressoes/${f}/`;
 async function pqLoad(f){
   if(PQ[f]&&PQ[f].ano===F.ano) return PQ[f];
-  const base=pqDir(f), cfg=await (await fetch(base+'config.json')).json();
+  const base=pqDir(f), cfg=await (await fetch(base+'config.json',{cache:'no-store'})).json();
   let ros={}; try{ ros=await (await fetch(`../${F.ano}/impressoes/rosto.json`)).json(); }catch(e){}
   if(cfg.composicao){ // arte grande em camadas: fundo, recorte da crianca, primeiro plano, nome
     try{ await document.fonts.load('700 100px Fredoka','ÁÃÂÉÊÍÓÔÕÚÇabc'); }catch(e){}
-    const [fundo,pp,meta]=await Promise.all([loadImg(base+cfg.fundo),loadImg(base+cfg.primeiroPlano),fetch(base+'criancas.json').then(r=>r.json())]);
+    const [fundo,pp,meta]=await Promise.all([loadImg(base+cfg.fundo+'?v='+(cfg.versao||1)),loadImg(base+cfg.primeiroPlano+'?v='+(cfg.versao||1)),fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.json())]);
     return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,meta,fotos:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
   }
   const frame=await loadImg(base+'moldura.webp');
