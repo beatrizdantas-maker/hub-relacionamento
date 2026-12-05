@@ -8,8 +8,9 @@
   "primeiroPlano": "primeiro-plano.webp",
   "primeiroPlanoY": 0.7759,
   "ancora": [0.5, 0.435],
-  "nomeCampo": [0.5, 0.8385, 0.54, 0.075],
+  "nomeCampo": [0.5, 0.8385, 0.54, 0.088],
   "nomeFonte": 0.06,
-  "versao": 1,
+  "nomeCompleto": true,
+  "versao": 2,
   "escMax": 1.5
 }
