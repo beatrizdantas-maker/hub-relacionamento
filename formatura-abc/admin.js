@@ -236,6 +236,7 @@ const FORMATOS=[
   {id:'53x65',titulo:'53 × 65 cm · Arte grande do parque',desc:'Criança de farda (fundo removido) à frente do parque e atrás da plaquinha dourada, com o nome em Fredoka Bold. Arte-mãe fixa em 4 camadas; 6260 × 7677 px, 300 dpi. Gere no computador (arquivo grande).',comp:true},
   {id:'medalha',titulo:'Medalha · Doutores do ABC 2026',desc:'Criança de beca (fundo removido) na janela do parque, com o logo da escola e o nome na plaquinha. PNG com fundo transparente no contorno da medalha, 300 dpi.',comp:true},
   {id:'aula-saudade',titulo:'A4 · Aula da Saudade',desc:'Criança de farda (fundo removido) sobre a arte-mãe, sem o emblema, com o nome na faixa azul. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true},
+  {id:'quadro-familia',titulo:'Quadro Família · 60 × 40 cm',tipo:'familia',desc:'Foto da família dentro da moldura azul e dourada, com uma frase única (você digita) na faixa, igual para todos os quadros. 60 × 40 cm, 7087 × 4724 px, 300 dpi. Gere no computador (arquivo grande).',comp:true},
   {id:'capa-livro',titulo:'A4 · Capa de livro',nomeCompleto:true,desc:'Criança em busto sobre a janela dourada, com o NOME COMPLETO na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
 ];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
@@ -251,6 +252,11 @@ async function pqLoad(f){
   if(PQ[f]&&PQ[f].ano===F.ano) return PQ[f];
   const base=pqDir(f), cfg=await (await fetch(base+'config.json',{cache:'no-store'})).json();
   let ros={}; try{ ros=await (await fetch(`../${F.ano}/impressoes/rosto.json`)).json(); }catch(e){}
+  if(cfg.tipo==='familia'){ // quadro da familia: foto atras da moldura (janela transparente) + frase na faixa
+    try{ if(!document.getElementById('pqfont2')){ const l=document.createElement('link'); l.id='pqfont2'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,500;1,600&display=swap'; document.head.appendChild(l); } await document.fonts.load('italic 600 100px "EB Garamond"','Família ãáéíóúç'); }catch(e){}
+    const vq='?v='+(cfg.versao||1), [frame,meta]=await Promise.all([loadImg(base+cfg.moldura+vq),fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+    return PQ[f]={ano:F.ano,id:f,cfg,frame,meta,fotos:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
+  }
   if(cfg.composicao){ // arte grande em camadas: fundo, recorte da crianca, primeiro plano, nome
     try{ await document.fonts.load('700 100px Fredoka','ÁÃÂÉÊÍÓÔÕÚÇabc'); }catch(e){}
     const vq='?v='+(cfg.versao||1), [fundo,pp,jan,logo,meta]=await Promise.all([loadImg(base+cfg.fundo+vq),cfg.primeiroPlano?loadImg(base+cfg.primeiroPlano+vq):null,cfg.janela?loadImg(base+cfg.janela+vq):null,cfg.logo?loadImg(base+cfg.logo.arquivo+vq):null,fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.json())]);
@@ -265,12 +271,31 @@ const pqUrl=(P,c)=>`${P.cfg.urlBase}/${F.ano}/${c.slug}/${P.cfg.sufixoVideo||''}
 const lsGet=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const pqLogoAj=f=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-logo',{}))[f]||{});
-const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-aj',{}))[slug]||{});
+const pqAjK=cfg=>cfg&&cfg.tipo==='familia'?'abc-pq-aj-familia':'abc-pq-aj';
+const pqAj=(slug,cfg)=>Object.assign({dx:0,dy:0,esc:1},(lsGet(pqAjK(cfg),{}))[slug]||{});
+const pqFrase=()=>{ const v=lsGet('abc-pq-frase',null); return typeof v==='string'?v:'Família, nossa base de amor e companheirismo.'; };
 const pqNK=full=>full?'abc-pq-nomes-livro':'abc-pq-nomes';
 const fmNC=()=>!!(FORMATOS.find(f=>f.id===pqFmt)||{}).nomeCompleto;
 const pqNomeComp=(c,full)=>((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
+async function pqFamilia(P,c,canvas,escala){
+  const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
+  const x=canvas.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.fillStyle='#f1f1f4'; x.fillRect(0,0,W,H);
+  if(P.meta[c.slug]){ // foto da familia: cobre a tela inteira (proporcao 3:2), ajustes de posicao e zoom por familia
+    const img=P.fotos[c.slug]||(P.fotos[c.slug]=await loadImg(`${pqDir(P.id)}fotos/${c.slug}.webp?v=${cfg.versao||1}`)), aj=pqAj(c.slug,cfg);
+    const k=Math.max(W/img.naturalWidth,H/img.naturalHeight)*aj.esc, dw=img.naturalWidth*k, dh=img.naturalHeight*k;
+    x.drawImage(img,(W-dw)/2+aj.dx*W,(H-dh)/2+aj.dy*H,dw,dh);
+  }
+  x.drawImage(P.frame,0,0,W,H);
+  const txt=pqFrase().trim(); if(!txt) return;
+  const fc=cfg.fraseCampo, cx=fc[0]*W, cy=fc[1]*H, bw=fc[2]*W, fam='"EB Garamond", Georgia, "Times New Roman", serif'; let fs=H*cfg.fraseFonte;
+  for(let i=0;i<80;i++){ x.font=`italic 600 ${fs}px ${fam}`; const t=x.measureText(txt); if(t.actualBoundingBoxLeft+t.actualBoundingBoxRight<=bw) break; fs*=0.97; }
+  const t=x.measureText(txt); x.textAlign='left'; x.textBaseline='alphabetic';
+  const X=cx-(t.actualBoundingBoxRight-t.actualBoundingBoxLeft)/2, Y=cy+(t.actualBoundingBoxAscent-t.actualBoundingBoxDescent)/2;
+  x.save(); x.shadowColor='rgba(0,10,50,.55)'; x.shadowBlur=fs*0.06; x.shadowOffsetY=fs*0.04; x.fillStyle='#ffffff'; x.fillText(txt,X,Y); x.restore();
+}
 async function pqComp(P,c,canvas,escala){
+  if(P.cfg.tipo==='familia') return pqFamilia(P,c,canvas,escala);
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
   const x=canvas.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
   x.drawImage(P.fundo,0,0,W,H);
@@ -381,25 +406,26 @@ async function pqPdf(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f
 async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
 async function pqVer(f,slug){
   const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj">${P.cfg.tipo==='familia'?`<label>Frase (todos os quadros)<input id="pqnm" class="pqnm" value="${esc(pqFrase())}"></label>`:`<label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label>`}<label>Horizontal<input id="pqdx" type="range" min="-${P.cfg.tipo==='familia'?0.3:0.12}" max="${P.cfg.tipo==='familia'?0.3:0.12}" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-${P.cfg.tipo==='familia'?0.25:0.08}" max="${P.cfg.tipo==='familia'?0.25:0.08}" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
   const pe=P.cfg.composicao?900/P.W:1; await pqDesenhar(P,c,cv,pe); $('#pqchk').textContent=P.cfg.composicao?pqAviso(P,c):((await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):''));
-  if(P.cfg.composicao){ const aj=pqAj(slug), redes=()=>pqDesenhar(P,c,cv,pe);
-    const sv=()=>{ const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t); redes(); };
+  if(P.cfg.composicao){ const aj=pqAj(slug,P.cfg), redes=()=>pqDesenhar(P,c,cv,pe);
+    const sv=()=>{ const t=lsGet(pqAjK(P.cfg),{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet(pqAjK(P.cfg),t); redes(); };
     $('#pqdx').value=aj.dx; $('#pqdy').value=aj.dy; $('#pqes').value=aj.esc; ['pqdx','pqdy','pqes'].forEach(i=>$('#'+i).oninput=sv);
     $('#pqrs').onclick=()=>{ $('#pqdx').value=0; $('#pqdy').value=0; $('#pqes').value=1; sv(); };
     if(P.cfg.logo){ const la=pqLogoAj(P.id); $('#pqlx').value=la.dx; $('#pqly').value=la.dy; $('#pqls').value=la.esc;
       const lsv=()=>{ const t=lsGet('abc-pq-logo',{}); t[P.id]={dx:+$('#pqlx').value,dy:+$('#pqly').value,esc:+$('#pqls').value}; lsSet('abc-pq-logo',t); redes(); };
       ['pqlx','pqly','pqls'].forEach(i=>$('#'+i).oninput=lsv); $('#pqlr').onclick=()=>{ $('#pqlx').value=0; $('#pqly').value=0; $('#pqls').value=1; lsv(); }; }
-    $('#pqnm').onchange=()=>{ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); $('#pqnm').value=pqNomeComp(c,P.cfg.nomeCompleto); redes(); }; }
+    $('#pqnm').onchange=()=>{ if(P.cfg.tipo==='familia'){ lsSet('abc-pq-frase',$('#pqnm').value.trim()); redes(); return; } const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); $('#pqnm').value=pqNomeComp(c,P.cfg.nomeCompleto); redes(); }; }
   $('#pqpng').onclick=()=>pqPng(f,slug); $('#pqpdf').onclick=()=>pqPdf(f,slug);
   if(P.cfg.composicao) $('#pqsv').onclick=async()=>{
-    const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t);
-    const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm);
+    const t=lsGet(pqAjK(P.cfg),{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet(pqAjK(P.cfg),t);
+    if(P.cfg.tipo==='familia'){ lsSet('abc-pq-frase',$('#pqnm').value.trim()); for(const gc of document.querySelectorAll(`canvas[data-pc^="${f}:"]`)){ const sl=gc.dataset.pc.split(':')[1], ck=K.find(k=>k.slug===sl); if(ck&&sl!==slug) pqDesenhar(P,ck,gc,360/P.W); } }
+    else{ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); }
     $('#pqsvm').textContent='✓ Salvo!';
     const g=document.querySelector(`canvas[data-pc="${f}:${slug}"]`), gi=document.querySelector(`[data-pn="${slug}"]`);
-    if(gi) gi.value=pqNomeComp(c,P.cfg.nomeCompleto); if(g) await pqDesenhar(P,c,g,360/P.W);
+    if(gi&&P.cfg.tipo!=='familia') gi.value=pqNomeComp(c,P.cfg.nomeCompleto); if(g) await pqDesenhar(P,c,g,360/P.W);
     if(P.cfg.logo) for(const gc of document.querySelectorAll(`canvas[data-pc^="${f}:"]`)){ const sl=gc.dataset.pc.split(':')[1], ck=K.find(k=>k.slug===sl); if(ck&&sl!==slug) pqDesenhar(P,ck,gc,360/P.W); }
     setTimeout(fechar,500); };
 }
@@ -420,8 +446,9 @@ async function viewPlaq(){
   <div class="wrap">${abas()}<button class="btn alt" type="button" id="pqvolta">← Escolher outro tamanho</button>
   ${FM.map(fm=>`<section class="card sum" data-fmt="${fm.id}"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc} Exportação em 300 dpi, no tamanho real de impressão.</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-pz="${fm.id}">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" data-pp="${fm.id}">Baixar todas em PDF (1 página por criança)</button></div>${fm.comp?'<p class="priv">Dica: para a gráfica, baixe os PNG um a um ou o ZIP (leva vários minutos e usa muita memória; se falhar, baixe um por vez). O PNG sai com 300 dpi gravado. Confira o nome e o enquadramento em “Visualizar”.</p>':''}
+    ${fm.tipo==='familia'?`<label class="priv" style="display:block;margin:10px 0"><b>Frase do quadro (a mesma em todos)</b><input id="pqfrase" class="pqnm" style="width:100%" value="${esc(pqFrase())}" placeholder="Ex.: Família, nossa base de amor e companheirismo."></label>`:''}
     <p class="priv" id="pqst-${fm.id}" role="status"></p>
-    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b>${fm.comp?`<input class="pqnm" data-pn="${esc(c.slug)}" value="${esc(pqNomeComp(c,fm.nomeCompleto))}" aria-label="Nome na arte de ${esc(c.nome)}"><span class="pqwarn" data-pw="${esc(c.slug)}"></span>`:''}<br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button> <button class="btn alt" type="button" data-pf="${fm.id}:${esc(c.slug)}">PDF</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
+    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b>${fm.comp&&fm.tipo!=='familia'?`<input class="pqnm" data-pn="${esc(c.slug)}" value="${esc(pqNomeComp(c,fm.nomeCompleto))}" aria-label="Nome na arte de ${esc(c.nome)}"><span class="pqwarn" data-pw="${esc(c.slug)}"></span>`:''}<br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button> <button class="btn alt" type="button" data-pf="${fm.id}:${esc(c.slug)}">PDF</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(aba!=='plaq')pqFmt=null;view();});
   $('#pqvolta').onclick=()=>{pqFmt=null;viewPlaq();};
   document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pz,'zip'));
@@ -429,6 +456,7 @@ async function viewPlaq(){
   document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pv.split(':'); pqVer(f,s); });
   document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pf.split(':'); pqPdf(f,s); });
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pd.split(':'); pqPng(f,s); });
+  if($('#pqfrase')) $('#pqfrase').onchange=async()=>{ lsSet('abc-pq-frase',$('#pqfrase').value.trim()); const P=await pqLoad(pqFmt); for(const cv of document.querySelectorAll(`canvas[data-pc^="${pqFmt}:"]`)) await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); };
   document.querySelectorAll('[data-pn]').forEach(i=>i.onchange=async()=>{ const nm=lsGet(pqNK(fmNC()),{}); nm[i.dataset.pn]=i.value.trim(); lsSet(pqNK(fmNC()),nm); i.value=pqNomeComp({slug:i.dataset.pn,nome:i.value},fmNC()); const P=await pqLoad(pqFmt), cv=document.querySelector(`canvas[data-pc="${pqFmt}:${i.dataset.pn}"]`); pqDesenhar(P,K.find(k=>k.slug===i.dataset.pn),cv,360/P.W); });
   for(const fm of FM){ try{ const P=await pqLoad(fm.id); if(fm.comp) document.querySelectorAll('[data-pw]').forEach(w=>{ w.textContent=pqAviso(P,K.find(k=>k.slug===w.dataset.pw)); }); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
 }
