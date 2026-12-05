@@ -284,9 +284,7 @@ async function pqFamilia(P,c,canvas,escala){
   if(P.meta[c.slug]){ // foto da familia: cobre a tela inteira (proporcao 3:2), ajustes de posicao e zoom por familia
     const img=P.fotos[c.slug]||(P.fotos[c.slug]=await loadImg(`${pqDir(P.id)}fotos/${c.slug}.webp?v=${cfg.versao||1}`)), aj=pqAj(c.slug,cfg);
     const k=Math.max(W/img.naturalWidth,H/img.naturalHeight)*aj.esc, dw=img.naturalWidth*k, dh=img.naturalHeight*k;
-    const fo=P.meta[c.slug].foco||[0.5,0.38]; // rostos no terco superior da janela; nunca deixa vazio ao redor
-    const px=Math.min(0,Math.max(W-dw,W*0.5-fo[0]*dw)), py=Math.min(0,Math.max(H-dh,H*0.44-fo[1]*dh));
-    x.drawImage(img,px+aj.dx*W,py+aj.dy*H,dw,dh);
+    x.drawImage(img,(W-dw)/2+aj.dx*W,(H-dh)/2+aj.dy*H,dw,dh);
   }
   x.drawImage(P.frame,0,0,W,H);
   const txt=pqFrase().trim(); if(!txt) return;
@@ -330,7 +328,7 @@ async function pqComp(P,c,canvas,escala){
     x.fillStyle=g; x.fillText(ln,X,Y);
   });
 }
-const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); return m.upscale>(P.cfg.tipo==='familia'?2.6:1.5)?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
+const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
 async function pqDesenhar(P,c,canvas,escala){
   if(P.cfg.composicao) return pqComp(P,c,canvas,escala);
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
