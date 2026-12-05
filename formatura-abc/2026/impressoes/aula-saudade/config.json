@@ -1,0 +1,30 @@
+{
+  "composicao": true,
+  "fotoRotulo": "farda",
+  "tamanhoPx": [
+    2480,
+    3508
+  ],
+  "tamanhoCm": [
+    21,
+    29.7
+  ],
+  "dpi": 300,
+  "fundo": "fundo.webp",
+  "primeiroPlano": "primeiro-plano.webp",
+  "primeiroPlanoY": 0.6650513112884835,
+  "recortes": "../53x65/recortes/",
+  "ancora": [
+    0.5,
+    0.12
+  ],
+  "nomeCampo": [
+    0.5,
+    0.905,
+    0.6,
+    0.062
+  ],
+  "nomeFonte": 0.06,
+  "nomeEstilo": "claro",
+  "versao": 1
+}
