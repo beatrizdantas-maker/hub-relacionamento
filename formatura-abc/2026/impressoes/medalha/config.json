@@ -1,0 +1,33 @@
+{
+  "composicao": true,
+  "fotoRotulo": "beca",
+  "tamanhoPx": [
+    1254,
+    1254
+  ],
+  "tamanhoCm": [
+    10.6,
+    10.6
+  ],
+  "dpi": 300,
+  "fundo": "fundo.webp",
+  "janela": "janela.webp",
+  "logo": {
+    "arquivo": "logo.webp",
+    "cx": 0.813,
+    "cy": 0.263,
+    "w": 0.104
+  },
+  "ancora": [
+    0.488,
+    0.395
+  ],
+  "nomeCampo": [
+    0.4936,
+    0.8884,
+    0.3509,
+    0.0797
+  ],
+  "nomeFonte": 0.085,
+  "versao": 1
+}
