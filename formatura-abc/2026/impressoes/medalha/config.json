@@ -14,9 +14,9 @@
   "janela": "janela.webp",
   "logo": {
     "arquivo": "logo.webp",
-    "cx": 0.813,
-    "cy": 0.263,
-    "w": 0.104
+    "cx": 0.85,
+    "cy": 0.395,
+    "w": 0.17
   },
   "ancora": [
     0.488,
@@ -29,5 +29,5 @@
     0.0797
   ],
   "nomeFonte": 0.085,
-  "versao": 6
+  "versao": 9
 }
