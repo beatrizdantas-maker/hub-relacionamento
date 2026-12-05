@@ -11,6 +11,7 @@
   "nomeCampo": [0.5, 0.8385, 0.54, 0.088],
   "nomeFonte": 0.06,
   "nomeCompleto": true,
-  "versao": 2,
+  "nomeCampo2": [0.5, 0.8265, 0.56, 0.07],
+  "versao": 3,
   "escMax": 1.5
 }
