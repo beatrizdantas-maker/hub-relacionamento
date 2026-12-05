@@ -1,0 +1,15 @@
+{
+  "composicao": true,
+  "fotoRotulo": "capa livro",
+  "tamanhoPx": [2480, 3508],
+  "tamanhoCm": [21, 29.7],
+  "dpi": 300,
+  "fundo": "fundo.webp",
+  "primeiroPlano": "primeiro-plano.webp",
+  "primeiroPlanoY": 0.7759,
+  "ancora": [0.5, 0.435],
+  "nomeCampo": [0.5, 0.8385, 0.54, 0.075],
+  "nomeFonte": 0.06,
+  "versao": 1,
+  "escMax": 1.5
+}
