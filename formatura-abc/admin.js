@@ -362,7 +362,7 @@ async function pqTodas(f,tipo){
 async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
 async function pqVer(f,slug){
   const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label><label>Tamanho<input id="pqes" type="range" min="0.8" max="1.2" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><p class="priv" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button></div></div>`;
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label><label>Tamanho<input id="pqes" type="range" min="0.8" max="1.2" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
   const pe=P.cfg.composicao?900/P.W:1; await pqDesenhar(P,c,cv,pe); $('#pqchk').textContent=P.cfg.composicao?pqAviso(P,c):((await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):''));
@@ -372,6 +372,13 @@ async function pqVer(f,slug){
     $('#pqrs').onclick=()=>{ $('#pqdx').value=0; $('#pqdy').value=0; $('#pqes').value=1; sv(); };
     $('#pqnm').onchange=()=>{ const nm=lsGet('abc-pq-nomes',{}); nm[slug]=$('#pqnm').value.trim(); lsSet('abc-pq-nomes',nm); $('#pqnm').value=pqNomeComp(c); redes(); }; }
   $('#pqpng').onclick=()=>pqPng(f,slug);
+  if(P.cfg.composicao) $('#pqsv').onclick=async()=>{
+    const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t);
+    const nm=lsGet('abc-pq-nomes',{}); nm[slug]=$('#pqnm').value.trim(); lsSet('abc-pq-nomes',nm);
+    $('#pqsvm').textContent='✓ Salvo!';
+    const g=document.querySelector(`canvas[data-pc="${f}:${slug}"]`), gi=document.querySelector(`[data-pn="${slug}"]`);
+    if(gi) gi.value=pqNomeComp(c); if(g) await pqDesenhar(P,c,g,360/P.W);
+    setTimeout(fechar,500); };
 }
 let pqFmt=null;
 async function viewPlaq(){
