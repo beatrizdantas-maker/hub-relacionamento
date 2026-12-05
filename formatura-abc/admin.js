@@ -236,7 +236,7 @@ const FORMATOS=[
   {id:'53x65',titulo:'53 × 65 cm · Arte grande do parque',desc:'Criança de farda (fundo removido) à frente do parque e atrás da plaquinha dourada, com o nome em Fredoka Bold. Arte-mãe fixa em 4 camadas; 6260 × 7677 px, 300 dpi. Gere no computador (arquivo grande).',comp:true},
   {id:'medalha',titulo:'Medalha · Doutores do ABC 2026',desc:'Criança de beca (fundo removido) na janela do parque, com o logo da escola e o nome na plaquinha. PNG com fundo transparente no contorno da medalha, 300 dpi.',comp:true},
   {id:'aula-saudade',titulo:'A4 · Aula da Saudade',desc:'Criança de farda (fundo removido) sobre a arte-mãe, sem o emblema, com o nome na faixa azul. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true},
-  {id:'capa-livro',titulo:'A4 · Capa de livro',desc:'Criança em busto sobre a janela dourada, com o nome na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
+  {id:'capa-livro',titulo:'A4 · Capa de livro',nomeCompleto:true,desc:'Criança em busto sobre a janela dourada, com o NOME COMPLETO na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
 ];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
 const crcT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
@@ -266,7 +266,9 @@ const lsGet=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const pqLogoAj=f=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-logo',{}))[f]||{});
 const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-aj',{}))[slug]||{});
-const pqNomeComp=c=>((lsGet('abc-pq-nomes',{}))[c.slug]??nomeImp(c.nome)).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo, quando já consta na lista)
+const pqNK=full=>full?'abc-pq-nomes-livro':'abc-pq-nomes';
+const fmNC=()=>!!(FORMATOS.find(f=>f.id===pqFmt)||{}).nomeCompleto;
+const pqNomeComp=(c,full)=>((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
 async function pqComp(P,c,canvas,escala){
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
@@ -282,20 +284,24 @@ async function pqComp(P,c,canvas,escala){
   if(P.pp) x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
   if(P.logo){ const L=cfg.logo, la=pqLogoAj(P.id), lw=L.w*la.esc*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,(L.cx+la.dx)*W-lw/2,(L.cy+la.dy)*H-lh/2,lw,lh); }
   // CAMADA 4: nome, Fredoka Bold 700, maiusculas, centralizado pelos limites reais das letras (com acentos)
-  const nc=cfg.nomeCampo, cx=nc[0]*W, cy=nc[1]*H, bw=nc[2]*W, bh=nc[3]*H, nome=pqNomeComp(c), fam='Fredoka, sans-serif';
-  let fs=H*cfg.nomeFonte, tm; x.textAlign='left'; x.textBaseline='alphabetic';
-  for(let i=0;i<60;i++){ x.font=`700 ${fs}px ${fam}`; tm=x.measureText(nome); const tw=tm.actualBoundingBoxLeft+tm.actualBoundingBoxRight, th=tm.actualBoundingBoxAscent+tm.actualBoundingBoxDescent; if(tw<=bw&&th<=bh) break; fs*=0.97; }
-  const X=cx-(tm.actualBoundingBoxRight-tm.actualBoundingBoxLeft)/2, Y=cy+(tm.actualBoundingBoxAscent-tm.actualBoundingBoxDescent)/2;
-  x.lineJoin='round'; x.miterLimit=2;
-  if(cfg.nomeEstilo==='claro'){ // faixa azul escura: letras douradas com contorno azul-marinho
-    x.save(); x.shadowColor='rgba(0,10,40,.55)'; x.shadowBlur=fs*0.06; x.shadowOffsetY=fs*0.05; x.lineWidth=fs*0.16; x.strokeStyle='#00265E'; x.strokeText(nome,X,Y); x.restore();
-    const g2=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g2.addColorStop(0,'#FFF6D6'); g2.addColorStop(0.5,'#FFD75E'); g2.addColorStop(1,'#E0A526');
-    x.fillStyle=g2; x.fillText(nome,X,Y); return;
-  }
-  x.save(); x.shadowColor='rgba(0,16,60,.45)'; x.shadowBlur=fs*0.05; x.shadowOffsetY=fs*0.05; x.lineWidth=fs*0.17; x.strokeStyle='#FFF2CE'; x.strokeText(nome,X,Y); x.restore();
-  x.lineWidth=fs*0.09; x.strokeStyle='#DDA52D'; x.strokeText(nome,X,Y);
-  const g=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g.addColorStop(0,'#164C9A'); g.addColorStop(0.55,'#00265E'); g.addColorStop(1,'#001B50');
-  x.fillStyle=g; x.fillText(nome,X,Y);
+  const nc=cfg.nomeCampo, cx=nc[0]*W, cy=nc[1]*H, bw=nc[2]*W, bh=nc[3]*H, nome=pqNomeComp(c,cfg.nomeCompleto), fam='Fredoka, sans-serif';
+  const pts=nome.split(/\s+/); let linhas=[nome];
+  if(cfg.nomeCompleto&&nome.length>20&&pts.length>1){ let b=1,bd=1e9; for(let k=1;k<pts.length;k++){ const d=Math.abs(pts.slice(0,k).join(' ').length-pts.slice(k).join(' ').length); if(d<bd){bd=d;b=k;} } linhas=[pts.slice(0,b).join(' '),pts.slice(b).join(' ')]; }
+  const nl=linhas.length; let fs=H*cfg.nomeFonte; x.textAlign='left'; x.textBaseline='alphabetic';
+  for(let i=0;i<60;i++){ x.font=`700 ${fs}px ${fam}`; let ok=fs*0.8*nl+(nl-1)*fs*0.22<=bh; for(const l of linhas){ const t=x.measureText(l); if(t.actualBoundingBoxLeft+t.actualBoundingBoxRight>bw) ok=false; } if(ok) break; fs*=0.97; }
+  linhas.forEach((ln,li)=>{ const cyl=cy+(li-(nl-1)/2)*fs*1.02, tm=x.measureText(ln);
+    const X=cx-(tm.actualBoundingBoxRight-tm.actualBoundingBoxLeft)/2, Y=cyl+(tm.actualBoundingBoxAscent-tm.actualBoundingBoxDescent)/2;
+    x.lineJoin='round'; x.miterLimit=2;
+    if(cfg.nomeEstilo==='claro'){ // faixa azul escura: letras douradas com contorno azul-marinho
+      x.save(); x.shadowColor='rgba(0,10,40,.55)'; x.shadowBlur=fs*0.06; x.shadowOffsetY=fs*0.05; x.lineWidth=fs*0.16; x.strokeStyle='#00265E'; x.strokeText(ln,X,Y); x.restore();
+      const g2=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g2.addColorStop(0,'#FFF6D6'); g2.addColorStop(0.5,'#FFD75E'); g2.addColorStop(1,'#E0A526');
+      x.fillStyle=g2; x.fillText(ln,X,Y); return;
+    }
+    x.save(); x.shadowColor='rgba(0,16,60,.45)'; x.shadowBlur=fs*0.05; x.shadowOffsetY=fs*0.05; x.lineWidth=fs*0.17; x.strokeStyle='#FFF2CE'; x.strokeText(ln,X,Y); x.restore();
+    x.lineWidth=fs*0.09; x.strokeStyle='#DDA52D'; x.strokeText(ln,X,Y);
+    const g=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g.addColorStop(0,'#164C9A'); g.addColorStop(0.55,'#00265E'); g.addColorStop(1,'#001B50');
+    x.fillStyle=g; x.fillText(ln,X,Y);
+  });
 }
 const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
 async function pqDesenhar(P,c,canvas,escala){
@@ -375,7 +381,7 @@ async function pqPdf(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f
 async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
 async function pqVer(f,slug){
   const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
   const pe=P.cfg.composicao?900/P.W:1; await pqDesenhar(P,c,cv,pe); $('#pqchk').textContent=P.cfg.composicao?pqAviso(P,c):((await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):''));
@@ -386,14 +392,14 @@ async function pqVer(f,slug){
     if(P.cfg.logo){ const la=pqLogoAj(P.id); $('#pqlx').value=la.dx; $('#pqly').value=la.dy; $('#pqls').value=la.esc;
       const lsv=()=>{ const t=lsGet('abc-pq-logo',{}); t[P.id]={dx:+$('#pqlx').value,dy:+$('#pqly').value,esc:+$('#pqls').value}; lsSet('abc-pq-logo',t); redes(); };
       ['pqlx','pqly','pqls'].forEach(i=>$('#'+i).oninput=lsv); $('#pqlr').onclick=()=>{ $('#pqlx').value=0; $('#pqly').value=0; $('#pqls').value=1; lsv(); }; }
-    $('#pqnm').onchange=()=>{ const nm=lsGet('abc-pq-nomes',{}); nm[slug]=$('#pqnm').value.trim(); lsSet('abc-pq-nomes',nm); $('#pqnm').value=pqNomeComp(c); redes(); }; }
+    $('#pqnm').onchange=()=>{ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); $('#pqnm').value=pqNomeComp(c,P.cfg.nomeCompleto); redes(); }; }
   $('#pqpng').onclick=()=>pqPng(f,slug); $('#pqpdf').onclick=()=>pqPdf(f,slug);
   if(P.cfg.composicao) $('#pqsv').onclick=async()=>{
     const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t);
-    const nm=lsGet('abc-pq-nomes',{}); nm[slug]=$('#pqnm').value.trim(); lsSet('abc-pq-nomes',nm);
+    const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm);
     $('#pqsvm').textContent='✓ Salvo!';
     const g=document.querySelector(`canvas[data-pc="${f}:${slug}"]`), gi=document.querySelector(`[data-pn="${slug}"]`);
-    if(gi) gi.value=pqNomeComp(c); if(g) await pqDesenhar(P,c,g,360/P.W);
+    if(gi) gi.value=pqNomeComp(c,P.cfg.nomeCompleto); if(g) await pqDesenhar(P,c,g,360/P.W);
     if(P.cfg.logo) for(const gc of document.querySelectorAll(`canvas[data-pc^="${f}:"]`)){ const sl=gc.dataset.pc.split(':')[1], ck=K.find(k=>k.slug===sl); if(ck&&sl!==slug) pqDesenhar(P,ck,gc,360/P.W); }
     setTimeout(fechar,500); };
 }
@@ -415,7 +421,7 @@ async function viewPlaq(){
   ${FM.map(fm=>`<section class="card sum" data-fmt="${fm.id}"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc} Exportação em 300 dpi, no tamanho real de impressão.</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-pz="${fm.id}">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" data-pp="${fm.id}">Baixar todas em PDF (1 página por criança)</button></div>${fm.comp?'<p class="priv">Dica: para a gráfica, baixe os PNG um a um ou o ZIP (leva vários minutos e usa muita memória; se falhar, baixe um por vez). O PNG sai com 300 dpi gravado. Confira o nome e o enquadramento em “Visualizar”.</p>':''}
     <p class="priv" id="pqst-${fm.id}" role="status"></p>
-    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b>${fm.comp?`<input class="pqnm" data-pn="${esc(c.slug)}" value="${esc(pqNomeComp(c))}" aria-label="Nome na arte de ${esc(c.nome)}"><span class="pqwarn" data-pw="${esc(c.slug)}"></span>`:''}<br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button> <button class="btn alt" type="button" data-pf="${fm.id}:${esc(c.slug)}">PDF</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
+    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b>${fm.comp?`<input class="pqnm" data-pn="${esc(c.slug)}" value="${esc(pqNomeComp(c,fm.nomeCompleto))}" aria-label="Nome na arte de ${esc(c.nome)}"><span class="pqwarn" data-pw="${esc(c.slug)}"></span>`:''}<br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button> <button class="btn alt" type="button" data-pf="${fm.id}:${esc(c.slug)}">PDF</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(aba!=='plaq')pqFmt=null;view();});
   $('#pqvolta').onclick=()=>{pqFmt=null;viewPlaq();};
   document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pz,'zip'));
@@ -423,7 +429,7 @@ async function viewPlaq(){
   document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pv.split(':'); pqVer(f,s); });
   document.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pf.split(':'); pqPdf(f,s); });
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pd.split(':'); pqPng(f,s); });
-  document.querySelectorAll('[data-pn]').forEach(i=>i.onchange=async()=>{ const nm=lsGet('abc-pq-nomes',{}); nm[i.dataset.pn]=i.value.trim(); lsSet('abc-pq-nomes',nm); i.value=pqNomeComp({slug:i.dataset.pn,nome:i.value}); const P=await pqLoad(pqFmt), cv=document.querySelector(`canvas[data-pc="${pqFmt}:${i.dataset.pn}"]`); pqDesenhar(P,K.find(k=>k.slug===i.dataset.pn),cv,360/P.W); });
+  document.querySelectorAll('[data-pn]').forEach(i=>i.onchange=async()=>{ const nm=lsGet(pqNK(fmNC()),{}); nm[i.dataset.pn]=i.value.trim(); lsSet(pqNK(fmNC()),nm); i.value=pqNomeComp({slug:i.dataset.pn,nome:i.value},fmNC()); const P=await pqLoad(pqFmt), cv=document.querySelector(`canvas[data-pc="${pqFmt}:${i.dataset.pn}"]`); pqDesenhar(P,K.find(k=>k.slug===i.dataset.pn),cv,360/P.W); });
   for(const fm of FM){ try{ const P=await pqLoad(fm.id); if(fm.comp) document.querySelectorAll('[data-pw]').forEach(w=>{ w.textContent=pqAviso(P,K.find(k=>k.slug===w.dataset.pw)); }); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
 }
 function view(){
