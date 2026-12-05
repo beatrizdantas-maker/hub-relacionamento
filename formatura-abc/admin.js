@@ -233,7 +233,8 @@ async function copiar(txt,btn){ const old=btn.textContent; try{ await navigator.
 const FORMATOS=[
   {id:'18x18',titulo:'18 × 18 cm · Plaquinha do formando',desc:'Foto, QR Code do vídeo da criança e nome, sobre a moldura fixa. O QR leva para a página da criança, na seção Cinema do parque.'},
   {id:'18x26',titulo:'18 × 26 cm · Moldura vertical',desc:'Foto da criança no círculo e o nome na faixa azul, sobre a moldura fixa.'},
-  {id:'53x65',titulo:'53 × 65 cm · Arte grande do parque',desc:'Criança de farda (fundo removido) à frente do parque e atrás da plaquinha dourada, com o nome em Fredoka Bold. Arte-mãe fixa em 4 camadas; 6260 × 7677 px, 300 dpi. Gere no computador (arquivo grande).',comp:true}
+  {id:'53x65',titulo:'53 × 65 cm · Arte grande do parque',desc:'Criança de farda (fundo removido) à frente do parque e atrás da plaquinha dourada, com o nome em Fredoka Bold. Arte-mãe fixa em 4 camadas; 6260 × 7677 px, 300 dpi. Gere no computador (arquivo grande).',comp:true},
+  {id:'medalha',titulo:'Medalha · Doutores do ABC 2026',desc:'Criança de beca (fundo removido) na janela do parque, com o logo da escola e o nome na plaquinha. PNG com fundo transparente no contorno da medalha, 300 dpi.',comp:true}
 ];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
 const crcT=(()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
@@ -250,8 +251,8 @@ async function pqLoad(f){
   let ros={}; try{ ros=await (await fetch(`../${F.ano}/impressoes/rosto.json`)).json(); }catch(e){}
   if(cfg.composicao){ // arte grande em camadas: fundo, recorte da crianca, primeiro plano, nome
     try{ await document.fonts.load('700 100px Fredoka','ÁÃÂÉÊÍÓÔÕÚÇabc'); }catch(e){}
-    const [fundo,pp,meta]=await Promise.all([loadImg(base+cfg.fundo+'?v='+(cfg.versao||1)),loadImg(base+cfg.primeiroPlano+'?v='+(cfg.versao||1)),fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.json())]);
-    return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,meta,fotos:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
+    const vq='?v='+(cfg.versao||1), [fundo,pp,jan,logo,meta]=await Promise.all([loadImg(base+cfg.fundo+vq),cfg.primeiroPlano?loadImg(base+cfg.primeiroPlano+vq):null,cfg.janela?loadImg(base+cfg.janela+vq):null,cfg.logo?loadImg(base+cfg.logo.arquivo+vq):null,fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.json())]);
+    return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,jan,logo,meta,fotos:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
   }
   const frame=await loadImg(base+'moldura.webp');
   try{ if(!document.getElementById('pqfont')){ const l=document.createElement('link'); l.id='pqfont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&display=swap'; document.head.appendChild(l); } await document.fonts.load('900 100px "Playfair Display"'); }catch(e){}
@@ -272,9 +273,11 @@ async function pqComp(P,c,canvas,escala){
   if(m){
     const img=P.fotos[c.slug]||(P.fotos[c.slug]=await loadImg(`${pqDir(P.id)}recortes/${c.slug}.webp?v=${cfg.versao||1}`)), aj=pqAj(c.slug), ax=cfg.ancora[0], ay=cfg.ancora[1];
     const nx=ax+(m.x-ax)*aj.esc+aj.dx, ny=ay+(m.y-ay)*aj.esc+aj.dy, nw=m.w*aj.esc, nh=m.h*aj.esc;
-    x.drawImage(img,nx*W,ny*H,nw*W,nh*H);
+    if(P.jan){ const t=document.createElement('canvas'); t.width=W; t.height=H; const q=t.getContext('2d'); q.imageSmoothingQuality='high'; q.drawImage(img,nx*W,ny*H,nw*W,nh*H); q.globalCompositeOperation='destination-in'; q.drawImage(P.jan,0,0,W,H); x.drawImage(t,0,0); } // medalha: crianca so aparece dentro da janela
+    else x.drawImage(img,nx*W,ny*H,nw*W,nh*H);
   }
-  x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
+  if(P.pp) x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
+  if(P.logo){ const L=cfg.logo, lw=L.w*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,L.cx*W-lw/2,L.cy*H-lh/2,lw,lh); }
   // CAMADA 4: nome, Fredoka Bold 700, maiusculas, centralizado pelos limites reais das letras (com acentos)
   const nc=cfg.nomeCampo, cx=nc[0]*W, cy=nc[1]*H, bw=nc[2]*W, bh=nc[3]*H, nome=pqNomeComp(c), fam='Fredoka, sans-serif';
   let fs=H*cfg.nomeFonte, tm; x.textAlign='left'; x.textBaseline='alphabetic';
@@ -286,7 +289,7 @@ async function pqComp(P,c,canvas,escala){
   const g=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g.addColorStop(0,'#164C9A'); g.addColorStop(0.55,'#00265E'); g.addColorStop(1,'#001B50');
   x.fillStyle=g; x.fillText(nome,X,Y);
 }
-const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de farda'; return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
+const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
 async function pqDesenhar(P,c,canvas,escala){
   if(P.cfg.composicao) return pqComp(P,c,canvas,escala);
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
