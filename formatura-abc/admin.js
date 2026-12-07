@@ -236,6 +236,7 @@ const FORMATOS=[
   {id:'53x65',titulo:'53 × 65 cm · Arte grande do parque',desc:'Criança de farda (fundo removido) à frente do parque e atrás da plaquinha dourada, com o nome em Fredoka Bold. Arte-mãe fixa em 4 camadas; 6260 × 7677 px, 300 dpi. Gere no computador (arquivo grande).',comp:true},
   {id:'medalha',titulo:'Medalha · Doutores do ABC 2026',desc:'Criança de beca (fundo removido) na janela do parque, com o logo da escola e o nome na plaquinha. PNG com fundo transparente no contorno da medalha, 300 dpi.',comp:true},
   {id:'aula-saudade',titulo:'A4 · Aula da Saudade',desc:'Criança de farda (fundo removido) sobre a arte-mãe, sem o emblema, com o nome na faixa azul. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true},
+  {id:'sousplat',titulo:'Sousplat redondo · Desenho da criança',semNome:true,desc:'O desenho e o nome escritos pela própria criança (extraídos da folha fotografada) dentro da arte Dreams Park. Formato circular, fundo externo transparente e fundo interno branco; PNG de 35 cm de diâmetro (4134 × 4134 px), 300 dpi.',comp:true},
   {id:'capa-livro',titulo:'A4 · Capa de livro',nomeCompleto:true,desc:'Criança em busto sobre a janela dourada, com o NOME COMPLETO na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
 ];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
@@ -254,7 +255,7 @@ async function pqLoad(f){
   if(cfg.composicao){ // arte grande em camadas: fundo, recorte da crianca, primeiro plano, nome
     try{ await document.fonts.load('700 100px Fredoka','ÁÃÂÉÊÍÓÔÕÚÇabc'); }catch(e){}
     const vq='?v='+(cfg.versao||1), [fundo,pp,jan,logo,meta]=await Promise.all([loadImg(base+cfg.fundo+vq),cfg.primeiroPlano?loadImg(base+cfg.primeiroPlano+vq):null,cfg.janela?loadImg(base+cfg.janela+vq):null,cfg.logo?loadImg(base+cfg.logo.arquivo+vq):null,fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.json())]);
-    return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,jan,logo,meta,fotos:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
+    return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,jan,logo,meta,fotos:{},nomes:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
   }
   const frame=await loadImg(base+'moldura.webp');
   try{ if(!document.getElementById('pqfont')){ const l=document.createElement('link'); l.id='pqfont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&display=swap'; document.head.appendChild(l); } await document.fonts.load('900 100px "Playfair Display"'); }catch(e){}
@@ -271,6 +272,7 @@ const fmNC=()=>!!(FORMATOS.find(f=>f.id===pqFmt)||{}).nomeCompleto;
 const pqNomeComp=(c,full)=>((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
 async function pqComp(P,c,canvas,escala){
+  if(P.cfg.sousplat) return pqSous(P,c,canvas,escala);
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
   const x=canvas.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high';
   x.drawImage(P.fundo,0,0,W,H);
@@ -302,6 +304,21 @@ async function pqComp(P,c,canvas,escala){
     const g=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g.addColorStop(0,'#164C9A'); g.addColorStop(0.55,'#00265E'); g.addColorStop(1,'#001B50');
     x.fillStyle=g; x.fillText(ln,X,Y);
   });
+}
+// Sousplat: 1 branco circular · 2 desenho da crianca (recortado da folha) · 3 arte-mae fixa (janela vazada) · 4 nome manuscrito (multiplicado sobre a placa creme)
+async function pqSous(P,c,canvas,escala){
+  const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
+  const x=canvas.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.clearRect(0,0,W,H);
+  x.fillStyle='#fff'; x.beginPath(); x.arc(W/2,H/2,cfg.brancoRaio*W,0,Math.PI*2); x.fill();
+  const m=P.meta[c.slug], dir=pqDir(P.id), vq='?v='+(cfg.versao||1); let nome=null;
+  if(m){
+    const k=c.slug, img=P.fotos[k]||(P.fotos[k]=await loadImg(`${dir}${cfg.recortes}${k}.webp${vq}`)), aj=pqAj(k);
+    nome=P.nomes[k]||(P.nomes[k]=await loadImg(`${dir}${cfg.nomesDir}${k}.webp${vq}`));
+    const w=m.w*aj.esc, h=m.h*aj.esc, cx=m.x+m.w/2+aj.dx, cy=m.y+m.h/2+aj.dy;
+    x.drawImage(img,(cx-w/2)*W,(cy-h/2)*H,w*W,h*H);
+  }
+  x.drawImage(P.fundo,0,0,W,H);
+  if(nome){ x.save(); x.globalCompositeOperation='multiply'; x.drawImage(nome,m.nx*W,m.ny*H,m.nw*W,m.nh*H); x.restore(); }
 }
 const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
 async function pqDesenhar(P,c,canvas,escala){
@@ -381,7 +398,7 @@ async function pqPdf(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f
 async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
 async function pqVer(f,slug){
   const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj"><label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label><label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj">${P.cfg.sousplat?'':`<label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label>`}<label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
   const pe=P.cfg.composicao?900/P.W:1; await pqDesenhar(P,c,cv,pe); $('#pqchk').textContent=P.cfg.composicao?pqAviso(P,c):((await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):''));
@@ -392,11 +409,11 @@ async function pqVer(f,slug){
     if(P.cfg.logo){ const la=pqLogoAj(P.id); $('#pqlx').value=la.dx; $('#pqly').value=la.dy; $('#pqls').value=la.esc;
       const lsv=()=>{ const t=lsGet('abc-pq-logo',{}); t[P.id]={dx:+$('#pqlx').value,dy:+$('#pqly').value,esc:+$('#pqls').value}; lsSet('abc-pq-logo',t); redes(); };
       ['pqlx','pqly','pqls'].forEach(i=>$('#'+i).oninput=lsv); $('#pqlr').onclick=()=>{ $('#pqlx').value=0; $('#pqly').value=0; $('#pqls').value=1; lsv(); }; }
-    $('#pqnm').onchange=()=>{ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); $('#pqnm').value=pqNomeComp(c,P.cfg.nomeCompleto); redes(); }; }
+    if($('#pqnm')) $('#pqnm').onchange=()=>{ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); $('#pqnm').value=pqNomeComp(c,P.cfg.nomeCompleto); redes(); }; }
   $('#pqpng').onclick=()=>pqPng(f,slug); $('#pqpdf').onclick=()=>pqPdf(f,slug);
   if(P.cfg.composicao) $('#pqsv').onclick=async()=>{
     const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t);
-    const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm);
+    if($('#pqnm')){ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); }
     $('#pqsvm').textContent='✓ Salvo!';
     const g=document.querySelector(`canvas[data-pc="${f}:${slug}"]`), gi=document.querySelector(`[data-pn="${slug}"]`);
     if(gi) gi.value=pqNomeComp(c,P.cfg.nomeCompleto); if(g) await pqDesenhar(P,c,g,360/P.W);
@@ -421,7 +438,7 @@ async function viewPlaq(){
   ${FM.map(fm=>`<section class="card sum" data-fmt="${fm.id}"><h2 style="margin:0 0 6px;font-size:1.1rem">${fm.titulo}</h2><p class="priv">${fm.desc} Exportação em 300 dpi, no tamanho real de impressão.</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" type="button" data-pz="${fm.id}">Baixar todas (ZIP de PNG)</button><button class="btn alt" type="button" data-pp="${fm.id}">Baixar todas em PDF (1 página por criança)</button></div>${fm.comp?'<p class="priv">Dica: para a gráfica, baixe os PNG um a um ou o ZIP (leva vários minutos e usa muita memória; se falhar, baixe um por vez). O PNG sai com 300 dpi gravado. Confira o nome e o enquadramento em “Visualizar”.</p>':''}
     <p class="priv" id="pqst-${fm.id}" role="status"></p>
-    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b>${fm.comp?`<input class="pqnm" data-pn="${esc(c.slug)}" value="${esc(pqNomeComp(c,fm.nomeCompleto))}" aria-label="Nome na arte de ${esc(c.nome)}"><span class="pqwarn" data-pw="${esc(c.slug)}"></span>`:''}<br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button> <button class="btn alt" type="button" data-pf="${fm.id}:${esc(c.slug)}">PDF</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
+    <div class="pqg">${K.map(c=>`<figure class="pqc"><canvas data-pc="${fm.id}:${esc(c.slug)}" width="10" height="10"></canvas><figcaption><b>${esc(c.nome)}</b>${fm.comp?`${fm.semNome?'':`<input class="pqnm" data-pn="${esc(c.slug)}" value="${esc(pqNomeComp(c,fm.nomeCompleto))}" aria-label="Nome na arte de ${esc(c.nome)}">`}<span class="pqwarn" data-pw="${esc(c.slug)}"></span>`:''}<br><button class="btn alt" type="button" data-pv="${fm.id}:${esc(c.slug)}">Visualizar</button> <button class="btn alt" type="button" data-pd="${fm.id}:${esc(c.slug)}">PNG</button> <button class="btn alt" type="button" data-pf="${fm.id}:${esc(c.slug)}">PDF</button></figcaption></figure>`).join('')}</div></section>`).join('')}</div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(aba!=='plaq')pqFmt=null;view();});
   $('#pqvolta').onclick=()=>{pqFmt=null;viewPlaq();};
   document.querySelectorAll('[data-pz]').forEach(b=>b.onclick=()=>pqTodas(b.dataset.pz,'zip'));
