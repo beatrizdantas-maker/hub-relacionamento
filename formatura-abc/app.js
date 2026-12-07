@@ -156,13 +156,15 @@ const conviteRec = `<section id="convite"><h2>O convite</h2>
     <p class="where"><b>${esc(F.local)}</b></p></div>
     <div class="stub"><b>${esc(F.escola)}<br>${ano}</b><div class="bar"></div></div></div></section>`;
 
+const vidProf = C.videoProfessora ? `<div class="vfesta"><div class="video">${vidEmbed({url:C.videoProfessora,titulo:'Palavras da professora'})}</div></div>` : '';
+const cartaSec = `<section id="carta"><h2>Palavras da professora</h2>${vidProf}${cartaTxt?`<div class="letter">${esc(cartaTxt)}</div>`:''}${(!vidProf&&!cartaTxt)?`<p class="priv">Em breve, uma mensagem especial da professora para ${esc(C.nome)}.</p>`:''}</section>`;
 const recordacoes = `
 <div class="wrap">
   <section><p class="sub">Aqui ficam guardadas as lembranças de ${esc(C.nome)} na formatura do ABC.</p></section>
   <section id="album"><h2>Álbum</h2><div class="album" id="mural">${album}</div></section>
   ${player}
   ${conviteRec}
-  <section id="carta"><h2>Palavras da professora</h2><div class="letter">${esc(cartaTxt||('Em breve, uma mensagem especial da professora para '+C.nome+'.'))}</div></section>
+  ${cartaSec}
   ${msgSec}
   ${turmaSec}
   ${videosSec}
