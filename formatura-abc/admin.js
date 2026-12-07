@@ -266,7 +266,7 @@ const pqUrl=(P,c)=>`${P.cfg.urlBase}/${F.ano}/${c.slug}/${P.cfg.sufixoVideo||''}
 const lsGet=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(e){ return d; } };
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const pqLogoAj=f=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-logo',{}))[f]||{});
-const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-aj',{}))[slug]||{});
+const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1,ne:1,ndx:0,ndy:0},(lsGet('abc-pq-aj',{}))[slug]||{});
 const pqNK=full=>full?'abc-pq-nomes-livro':'abc-pq-nomes';
 const fmNC=()=>!!(FORMATOS.find(f=>f.id===pqFmt)||{}).nomeCompleto;
 const pqNomeComp=(c,full)=>((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
@@ -310,15 +310,15 @@ async function pqSous(P,c,canvas,escala){
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
   const x=canvas.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.clearRect(0,0,W,H);
   x.fillStyle='#fff'; x.beginPath(); x.arc(W/2,H/2,cfg.brancoRaio*W,0,Math.PI*2); x.fill();
-  const m=P.meta[c.slug], dir=pqDir(P.id), vq='?v='+(cfg.versao||1); let nome=null;
+  const m=P.meta[c.slug], dir=pqDir(P.id), vq='?v='+(cfg.versao||1); let nome=null, aj=pqAj(c.slug);
   if(m){
-    const k=c.slug, img=P.fotos[k]||(P.fotos[k]=await loadImg(`${dir}${cfg.recortes}${k}.webp${vq}`)), aj=pqAj(k);
+    const k=c.slug, img=P.fotos[k]||(P.fotos[k]=await loadImg(`${dir}${cfg.recortes}${k}.webp${vq}`));
     nome=P.nomes[k]||(P.nomes[k]=await loadImg(`${dir}${cfg.nomesDir}${k}.webp${vq}`));
     const w=m.w*aj.esc, h=m.h*aj.esc, cx=m.x+m.w/2+aj.dx, cy=m.y+m.h/2+aj.dy;
     x.drawImage(img,(cx-w/2)*W,(cy-h/2)*H,w*W,h*H);
   }
   x.drawImage(P.fundo,0,0,W,H);
-  if(nome){ x.save(); x.globalCompositeOperation='multiply'; x.drawImage(nome,m.nx*W,m.ny*H,m.nw*W,m.nh*H); x.restore(); }
+  if(nome){ x.save(); x.globalCompositeOperation='multiply'; const nw=m.nw*aj.ne, nh=m.nh*aj.ne, ncx=m.nx+m.nw/2+aj.ndx, ncy=m.ny+m.nh/2+aj.ndy; x.drawImage(nome,(ncx-nw/2)*W,(ncy-nh/2)*H,nw*W,nh*H); x.restore(); }
 }
 const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); if(P.cfg.sousplat) return m.revisar?'⚠ conferir o nome escrito: a letra pode estar cortada ou com restos da moldura':''; return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
 async function pqDesenhar(P,c,canvas,escala){
@@ -398,21 +398,23 @@ async function pqPdf(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f
 async function pqPng(f,slug){ const c=K.find(k=>k.slug===slug), P=await pqLoad(f), cv=document.createElement('canvas'); await pqDesenhar(P,c,cv); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),slugArq(f,c)+'.png'); }
 async function pqVer(f,slug){
   const c=K.find(k=>k.slug===slug), P=await pqLoad(f), m=document.createElement('div'); m.className='modal';
-  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj">${P.cfg.sousplat?'':`<label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label>`}<label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>Tamanho<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label><button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
+  m.innerHTML=`<button class="mx" type="button" aria-label="Fechar">✕</button><div style="display:grid;gap:10px;justify-items:center"><canvas style="width:min(94vw,calc(80vh*${P.W}/${P.H}),640px);height:auto;border-radius:10px;background:#fff"></canvas><p class="priv" id="pqchk" style="margin:0"></p>${P.cfg.composicao?`<div class="pqaj">${P.cfg.sousplat?'':`<label>Nome<input id="pqnm" class="pqnm" value="${esc(pqNomeComp(c,P.cfg.nomeCompleto))}"></label>`}<label>Horizontal<input id="pqdx" type="range" min="-0.12" max="0.12" step="0.001"></label><label>Vertical<input id="pqdy" type="range" min="-0.08" max="0.08" step="0.001"></label>${P.cfg.logo?`<label>Logo · horizontal<input id="pqlx" type="range" min="-1" max="1" step="0.002"></label><label>Logo · vertical<input id="pqly" type="range" min="-0.6" max="0.7" step="0.002"></label><label>Logo · tamanho<input id="pqls" type="range" min="0.4" max="3" step="0.01"></label><button class="btn alt" type="button" id="pqlr">Restaurar logo</button><p class="priv" style="margin:0">A logo vale para todas as medalhas.</p>`:''}<label>${P.cfg.sousplat?'Desenho · tamanho':'Tamanho'}<input id="pqes" type="range" min="0.7" max="${P.cfg.escMax||1.2}" step="0.005"></label>${P.cfg.sousplat?'<label>Nome · tamanho<input id="pqne" type="range" min="0.5" max="2.2" step="0.01"></label><label>Nome · horizontal<input id="pqndx" type="range" min="-0.2" max="0.2" step="0.001"></label><label>Nome · vertical<input id="pqndy" type="range" min="-0.08" max="0.08" step="0.001"></label>':''}<button class="btn alt" type="button" id="pqrs">Restaurar enquadramento</button><button class="btn" type="button" id="pqsv">💾 Salvar ajustes</button><p class="priv" id="pqsvm" role="status" style="margin:0">Os ajustes ficam salvos neste navegador.</p></div>`:''}<div class="row"><button class="btn" type="button" id="pqpng">Baixar PNG (${P.W}×${P.H})</button><button class="btn alt" type="button" id="pqpdf">Baixar PDF</button></div></div>`;
   document.body.appendChild(m); document.body.style.overflow='hidden';
   const cv=m.querySelector('canvas'); const fechar=()=>{ m.remove(); document.body.style.overflow=''; }; m.querySelector('.mx').onclick=fechar; m.onclick=e=>{ if(e.target===m) fechar(); };
   const pe=P.cfg.composicao?900/P.W:1; await pqDesenhar(P,c,cv,pe); $('#pqchk').textContent=P.cfg.composicao?pqAviso(P,c):((await pqConferirQr(P,c,cv))||(P.cfg.qrJanela?'Link do QR: '+pqUrl(P,c):''));
+const pqLerAj=()=>{ const o={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; if($('#pqne')){ o.ne=+$('#pqne').value; o.ndx=+$('#pqndx').value; o.ndy=+$('#pqndy').value; } return o; };
   if(P.cfg.composicao){ const aj=pqAj(slug), redes=()=>pqDesenhar(P,c,cv,pe);
-    const sv=()=>{ const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t); redes(); };
-    $('#pqdx').value=aj.dx; $('#pqdy').value=aj.dy; $('#pqes').value=aj.esc; ['pqdx','pqdy','pqes'].forEach(i=>$('#'+i).oninput=sv);
-    $('#pqrs').onclick=()=>{ $('#pqdx').value=0; $('#pqdy').value=0; $('#pqes').value=1; sv(); };
+    const sv=()=>{ const t=lsGet('abc-pq-aj',{}); t[slug]=pqLerAj(); lsSet('abc-pq-aj',t); redes(); };
+    $('#pqdx').value=aj.dx; $('#pqdy').value=aj.dy; $('#pqes').value=aj.esc; if($('#pqne')){ $('#pqne').value=aj.ne; $('#pqndx').value=aj.ndx; $('#pqndy').value=aj.ndy; }
+    ['pqdx','pqdy','pqes','pqne','pqndx','pqndy'].forEach(i=>{ if($('#'+i)) $('#'+i).oninput=sv; });
+    $('#pqrs').onclick=()=>{ $('#pqdx').value=0; $('#pqdy').value=0; $('#pqes').value=1; if($('#pqne')){ $('#pqne').value=1; $('#pqndx').value=0; $('#pqndy').value=0; } sv(); };
     if(P.cfg.logo){ const la=pqLogoAj(P.id); $('#pqlx').value=la.dx; $('#pqly').value=la.dy; $('#pqls').value=la.esc;
       const lsv=()=>{ const t=lsGet('abc-pq-logo',{}); t[P.id]={dx:+$('#pqlx').value,dy:+$('#pqly').value,esc:+$('#pqls').value}; lsSet('abc-pq-logo',t); redes(); };
       ['pqlx','pqly','pqls'].forEach(i=>$('#'+i).oninput=lsv); $('#pqlr').onclick=()=>{ $('#pqlx').value=0; $('#pqly').value=0; $('#pqls').value=1; lsv(); }; }
     if($('#pqnm')) $('#pqnm').onchange=()=>{ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); $('#pqnm').value=pqNomeComp(c,P.cfg.nomeCompleto); redes(); }; }
   $('#pqpng').onclick=()=>pqPng(f,slug); $('#pqpdf').onclick=()=>pqPdf(f,slug);
   if(P.cfg.composicao) $('#pqsv').onclick=async()=>{
-    const t=lsGet('abc-pq-aj',{}); t[slug]={dx:+$('#pqdx').value,dy:+$('#pqdy').value,esc:+$('#pqes').value}; lsSet('abc-pq-aj',t);
+    const t=lsGet('abc-pq-aj',{}); t[slug]=pqLerAj(); lsSet('abc-pq-aj',t);
     if($('#pqnm')){ const nm=lsGet(pqNK(P.cfg.nomeCompleto),{}); nm[slug]=$('#pqnm').value.trim(); lsSet(pqNK(P.cfg.nomeCompleto),nm); }
     $('#pqsvm').textContent='✓ Salvo!';
     const g=document.querySelector(`canvas[data-pc="${f}:${slug}"]`), gi=document.querySelector(`[data-pn="${slug}"]`);
