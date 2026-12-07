@@ -320,7 +320,7 @@ async function pqSous(P,c,canvas,escala){
   x.drawImage(P.fundo,0,0,W,H);
   if(nome){ x.save(); x.globalCompositeOperation='multiply'; x.drawImage(nome,m.nx*W,m.ny*H,m.nw*W,m.nh*H); x.restore(); }
 }
-const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
+const pqAviso=(P,c)=>{ const m=P.meta&&P.meta[c.slug]; if(!P.cfg.composicao) return ''; if(!m) return '⚠ sem foto de '+(P.cfg.fotoRotulo||'farda'); if(P.cfg.sousplat) return m.revisar?'⚠ conferir o nome escrito: a letra pode estar cortada ou com restos da moldura':''; return m.upscale>1.5?`⚠ foto de baixa resolução (ampliada ${m.upscale.toFixed(1)}×)`:(m.revisar?'⚠ conferir enquadramento':''); };
 async function pqDesenhar(P,c,canvas,escala){
   if(P.cfg.composicao) return pqComp(P,c,canvas,escala);
   const cfg=P.cfg, e=escala||1, W=Math.round(P.W*e), H=Math.round(P.H*e); canvas.width=W; canvas.height=H;
