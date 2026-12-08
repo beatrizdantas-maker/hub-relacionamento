@@ -172,6 +172,19 @@ const recordacoes = `
 
 $('#app').innerHTML = hero + (rec ? recordacoes : convite);
 
+// ---------- fotos do álbum e da turma: abrem numa janela com botão Fechar (em vez de abrir outra aba sem volta) ----------
+document.addEventListener('click', ev=>{
+  const a=ev.target.closest('#mural a.tile, .turma a'); if(!a) return;
+  ev.preventDefault();
+  const ov=document.createElement('div'); ov.setAttribute('role','dialog'); ov.setAttribute('aria-label','Foto ampliada');
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(8,6,30,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px';
+  const fechar=()=>{ ov.remove(); document.removeEventListener('keydown',tecla); document.body.style.overflow=''; };
+  const tecla=e=>{ if(e.key==='Escape') fechar(); };
+  ov.innerHTML=`<img src="${esc(a.href)}" alt="" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:10px"><div style="display:flex;gap:12px"><a href="${esc(a.href)}" download style="padding:12px 20px;border-radius:999px;background:#ffd23f;color:#1b1450;font-weight:800;text-decoration:none">⬇ Baixar</a><button type="button" style="padding:12px 24px;border-radius:999px;border:0;background:#fff;color:#1b1450;font-weight:800;font-size:1rem;cursor:pointer">✕ Fechar</button></div>`;
+  ov.querySelector('button').onclick=fechar; ov.addEventListener('click',e=>{ if(e.target===ov) fechar(); });
+  document.addEventListener('keydown',tecla); document.body.style.overflow='hidden'; document.body.appendChild(ov);
+});
+
 
 // ---------- mensagens para a criança (aparecem só depois de aprovadas na área admin) ----------
 const SB = F.supabase && F.supabase.url && F.supabase.anonKey ? F.supabase : null;
