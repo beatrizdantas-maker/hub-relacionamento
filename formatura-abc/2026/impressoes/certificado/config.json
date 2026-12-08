@@ -22,8 +22,9 @@
   "nome": {
    "cx": 0.499,
    "cy": 0.5186,
-   "w": 0.64,
-   "h": 0.043
+   "w": 0.67,
+   "h": 0.043,
+   "max": 0.062
   },
   "aluno": {
    "x": 0.335,
@@ -41,5 +42,5 @@
   "profs": "professoras.json",
   "fonte": "Lobster Two"
  },
- "versao": 2
+ "versao": 3
 }
