@@ -43,7 +43,7 @@ const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens
   const sel = ANOS.length>1 ? `<div class="filt" style="align-items:center"><label for="selAno" class="priv" style="margin:0 8px 0 0">Edição:</label><select id="selAno">${ANOS.map(y=>`<option value="${y}"${y===anoSel?' selected':''}>${y} · ${esc(EDS[y].festa.tema||EDS[y].festa.titulo||'')}</option>`).join('')}</select></div>` : '';
   return sel+`<div class="filt" role="tablist" aria-label="Seção">${lista.map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='selAno'){ try{localStorage.setItem('abc-ano',e.target.value)}catch(x){} location.href=location.pathname+'?ano='+e.target.value; } });
-let papel='admin', virada=null, msgVirada='', fila=[], abrirFila=-1, qrMsg='', fotosDb=[], cartasDb={}, letrasDb=[], linksDb=[], msgLetras='', selSlug='', msgAlb='', msgCarta='';
+let papel='admin', virada=null, msgVirada='', fila=[], abrirFila=-1, qrMsg='', fotosDb=[], cartasDb={}, letrasDb=[], linksDb=[], msgLetras='', letrasAuto=false, selSlug='', msgAlb='', msgCarta='';
 const TK=()=>ss.get('abc-admin-token');
 const H=(extra)=>({apikey:SB.anonKey,Authorization:'Bearer '+TK(),...(extra||{})});
 const slugSel=()=>selSlug&&K.some(c=>c.slug===selSlug)?selSlug:(K[0]||{}).slug;
@@ -516,7 +516,7 @@ function view(){
   if(aba==='qr') return viewQr();
   if(aba==='plaq'&&papel!=='fotos') return viewPlaq();
   if(aba==='cartas'&&papel!=='fotos') return viewCartas();
-  if(aba==='letras'&&papel!=='fotos') return viewLetras();
+  if(aba==='letras'&&papel!=='fotos'){ if(SB&&!letrasAuto){ letrasAuto=true; msgLetras='Carregando as letras…'; importarLetras().then(async ok=>{ await carregar(); msgLetras=ok?'':'Não consegui carregar as letras novas. Toque em "Carregar letras novas".'; if(aba==='letras') viewLetras(); }); } return viewLetras(); }
   const m=porCrianca(); const ok=K.filter(c=>m[c.slug]).length; const pct=Math.round(ok/K.length*100);
   const pend=K.filter(c=>!m[c.slug]);
   const lista=K.filter(c=>(filtro==='todos'||(filtro==='ok'?m[c.slug]:!m[c.slug]))&&(!busca||norm(c.nome).includes(norm(busca))));
