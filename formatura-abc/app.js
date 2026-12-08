@@ -131,10 +131,11 @@ if(rec){
   if(cr[0]&&cr[0].texto) cartaTxt=cr[0].texto;
   albumDb = ar.map(x=>`${F.supabase.url}/storage/v1/object/public/album/${x.caminho}`);
 }
-const fotosAlbum = [...C.fotos, ...albumDb];
-const album = fotosAlbum.length
-  ? fotosAlbum.map(p=>`<a class="tile" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('')
-  : `<p class="priv" style="column-span:all">As fotos do álbum de ${esc(C.nome)} aparecem aqui em breve.</p>`;
+const tilesHtml = arr => arr.map(p=>`<a class="tile" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('');
+const albumCfg = {
+  meu:  {fotos:C.fotos, vazio:`As fotos de ${esc(C.nome)} aparecem aqui em breve.`},
+  conv: {fotos:albumDb, vazio:'As fotos enviadas pelos convidados aparecem aqui em breve.'}
+};
 const turmaFotos = F.turmaFotos||[];
 const turmaSec = `<section id="turma"><h2>Minha turma</h2>${turmaFotos.length
   ? `<div class="turma">${turmaFotos.map(p=>`<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto da turma" loading="lazy"></a>`).join('')}</div>`
@@ -161,7 +162,12 @@ const cartaSec = `<section id="carta"><h2>Palavras da professora</h2>${vidProf||
 const recordacoes = `
 <div class="wrap">
   <section><p class="sub">Aqui ficam guardadas as lembranças de ${esc(C.nome)} na formatura do ABC.</p></section>
-  <section id="album"><h2>Álbum</h2><div class="album" id="mural">${album}</div></section>
+  <section id="album"><h2>Álbum</h2>
+    <div class="albcards" id="albcards">
+      <button type="button" class="albcard" data-alb="meu"><span class="ic" aria-hidden="true">🎓</span><b>Meu álbum do ABC</b><small>${albumCfg.meu.fotos.length} foto${albumCfg.meu.fotos.length===1?'':'s'}</small></button>
+      <button type="button" class="albcard" data-alb="conv"><span class="ic" aria-hidden="true">🎉</span><b>Álbum dos convidados</b><small>${albumCfg.conv.fotos.length} foto${albumCfg.conv.fotos.length===1?'':'s'}</small></button>
+    </div>
+    <div id="albpanel" hidden><button type="button" class="albback" id="albback">← Voltar aos álbuns</button><h3 id="albtit" class="albtit"></h3><div class="album" id="mural"></div></div></section>
   ${player}
   ${conviteRec}
   ${cartaSec}
@@ -172,6 +178,15 @@ const recordacoes = `
 
 $('#app').innerHTML = hero + (rec ? recordacoes : convite);
 
+// ---------- álbum em dois: meu álbum do ABC e álbum dos convidados ----------
+if(rec){
+  const cards=$('#albcards'), painel=$('#albpanel');
+  const abrir=k=>{ const c=albumCfg[k]; $('#albtit').textContent=k==='meu'?'Meu álbum do ABC':'Álbum dos convidados';
+    $('#mural').innerHTML=c.fotos.length?tilesHtml(c.fotos):`<p class="priv" style="column-span:all">${c.vazio}</p>`;
+    cards.hidden=true; painel.hidden=false; $('#album').scrollIntoView({behavior:'smooth',block:'start'}); };
+  document.querySelectorAll('.albcard').forEach(b=>b.onclick=()=>abrir(b.dataset.alb));
+  $('#albback').onclick=()=>{ painel.hidden=true; cards.hidden=false; };
+}
 // ---------- fotos do álbum e da turma: abrem numa janela com botão Fechar (em vez de abrir outra aba sem volta) ----------
 document.addEventListener('click', ev=>{
   const a=ev.target.closest('#mural a.tile, .turma a'); if(!a) return;
