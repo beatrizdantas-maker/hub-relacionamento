@@ -276,9 +276,10 @@ const lsGet=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))||d; }catch(
 const lsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
 const pqLogoAj=f=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-logo',{}))[f]||{});
 const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1,ne:1,ndx:0,ndy:0},(lsGet('abc-pq-aj',{}))[slug]||{});
-const pqNK=full=>full?'abc-pq-nomes-livro':'abc-pq-nomes';
+const pqNK=full=>pqFmt==='certificado'?'abc-pq-nomes-cert':full?'abc-pq-nomes-livro':'abc-pq-nomes';
+const pqTitulo=t=>String(t).trim().toLocaleLowerCase('pt-BR').split(/\s+/).map((w,i)=>i>0&&/^(d[aeo]s?|e)$/.test(w)?w:w.charAt(0).toLocaleUpperCase('pt-BR')+w.slice(1)).join(' '); // só a 1ª letra de cada nome em maiúscula
 const fmNC=()=>!!(FORMATOS.find(f=>f.id===pqFmt)||{}).nomeCompleto;
-const pqNomeComp=(c,full)=>{ if(pqFmt==='certificado'){ const o=(lsGet(pqNK(true),{}))[c.slug]; return o??((PQCERT&&PQCERT.lista[c.slug]||{}).completo||String(c.nome).trim()); } return ((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); }; // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
+const pqNomeComp=(c,full)=>{ if(pqFmt==='certificado'){ const o=(lsGet(pqNK(true),{}))[c.slug]; return pqTitulo(o||((PQCERT&&PQCERT.lista[c.slug]||{}).completo)||c.nome); } return ((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); }; // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
 async function pqComp(P,c,canvas,escala){
   if(P.cfg.sousplat) return pqSous(P,c,canvas,escala);
