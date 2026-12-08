@@ -239,6 +239,7 @@ const FORMATOS=[
   {id:'mesa15-nome',titulo:'Mesa 15 cm · Peça 2 · Nome',desc:'Círculo de mesa com o logo UNICA Master, Doutores do ABC 2026 e o nome da criança na placa. Fundo externo transparente; PNG de 15 cm de diâmetro (1772 × 1772 px), 300 dpi.',comp:true},
   {id:'aula-saudade',titulo:'A4 · Aula da Saudade',desc:'Criança de farda (fundo removido) sobre a arte-mãe, sem o emblema, com o nome na faixa azul. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true},
   {id:'sousplat',titulo:'Sousplat redondo · Desenho da criança',semNome:true,desc:'O desenho e o nome escritos pela própria criança (extraídos da folha fotografada) dentro da arte Dreams Park. Formato circular, fundo externo transparente e fundo interno branco; PNG de 35 cm de diâmetro (4134 × 4134 px), 300 dpi.',comp:true},
+  {id:'certificado',titulo:'A5 · Certificado Doutor do ABC',desc:'Certificado A5 (14,8 × 21 cm, 1748 × 2480 px, 300 dpi): foto de beca da criança acima da fita, nome completo em letra cursiva, assinatura da criança (da lista de nomes manuscritos) em Aluno e assinatura da professora da turma em Professora.',comp:true},
   {id:'capa-livro',titulo:'A4 · Capa de livro',nomeCompleto:true,desc:'Criança em busto sobre a janela dourada, com o NOME COMPLETO na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
 ];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
@@ -248,7 +249,7 @@ const u32=n=>new Uint8Array([n>>>24&255,n>>>16&255,n>>>8&255,n&255]);
 const le32=n=>new Uint8Array([n&255,n>>>8&255,n>>>16&255,n>>>24&255]);
 const le16=n=>new Uint8Array([n&255,n>>>8&255]);
 const cat=parts=>{ let n=0; parts.forEach(p=>n+=p.length); const o=new Uint8Array(n); let k=0; parts.forEach(p=>{o.set(p,k);k+=p.length;}); return o; };
-let PQ={}, pqBusy=false;
+let PQ={}, pqBusy=false, PQCERT=null;
 const pqDir=f=>`../${F.ano}/impressoes/${f}/`;
 async function pqLoad(f){
   if(PQ[f]&&PQ[f].ano===F.ano) return PQ[f];
@@ -257,7 +258,13 @@ async function pqLoad(f){
   if(cfg.composicao){ // arte grande em camadas: fundo, recorte da crianca, primeiro plano, nome
     try{ await document.fonts.load('700 100px Fredoka','ÁÃÂÉÊÍÓÔÕÚÇabc'); }catch(e){}
     const vq='?v='+(cfg.versao||1), [fundo,pp,jan,logo,meta]=await Promise.all([loadImg(base+cfg.fundo+vq),cfg.primeiroPlano?loadImg(base+cfg.primeiroPlano+vq):null,cfg.janela?loadImg(base+cfg.janela+vq):null,cfg.logo?loadImg(base+cfg.logo.arquivo+vq):null,fetch(base+'criancas.json',{cache:'no-store'}).then(r=>r.json())]);
-    return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,jan,logo,meta,fotos:{},nomes:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
+    let cert=null;
+    if(cfg.certificado){ // certificado: fonte cursiva, lista de nomes completos, assinaturas das professoras
+      try{ if(!document.getElementById('pqfont2')){ const l=document.createElement('link'); l.id='pqfont2'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Lobster+Two:ital,wght@1,700&display=swap'; document.head.appendChild(l); } await document.fonts.load('italic 700 100px "Lobster Two"','Ááãç'); }catch(e){}
+      const lista=await fetch(`../${F.ano}/nomes-manuscritos/lista.json`).then(r=>r.json()).catch(()=>({})), profs=await fetch(base+cfg.certificado.profs).then(r=>r.json()).catch(()=>({}));
+      cert={lista,profs,sig:{},ass:{}}; PQCERT=cert;
+    }
+    return PQ[f]={ano:F.ano,id:f,cfg,fundo,pp,jan,logo,meta,cert,fotos:{},nomes:{},W:cfg.tamanhoPx[0],H:cfg.tamanhoPx[1],cm:cfg.tamanhoCm};
   }
   const frame=await loadImg(base+'moldura.webp');
   try{ if(!document.getElementById('pqfont')){ const l=document.createElement('link'); l.id='pqfont'; l.rel='stylesheet'; l.href='https://fonts.googleapis.com/css2?family=Playfair+Display:wght@800;900&display=swap'; document.head.appendChild(l); } await document.fonts.load('900 100px "Playfair Display"'); }catch(e){}
@@ -271,7 +278,7 @@ const pqLogoAj=f=>Object.assign({dx:0,dy:0,esc:1},(lsGet('abc-pq-logo',{}))[f]||
 const pqAj=slug=>Object.assign({dx:0,dy:0,esc:1,ne:1,ndx:0,ndy:0},(lsGet('abc-pq-aj',{}))[slug]||{});
 const pqNK=full=>full?'abc-pq-nomes-livro':'abc-pq-nomes';
 const fmNC=()=>!!(FORMATOS.find(f=>f.id===pqFmt)||{}).nomeCompleto;
-const pqNomeComp=(c,full)=>((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
+const pqNomeComp=(c,full)=>{ if(pqFmt==='certificado'){ const o=(lsGet(pqNK(true),{}))[c.slug]; return o??((PQCERT&&PQCERT.lista[c.slug]||{}).completo||String(c.nome).trim()); } return ((lsGet(pqNK(full),{}))[c.slug]??(full?String(c.nome).trim():nomeImp(c.nome))).toLocaleUpperCase('pt-BR'); }; // padrão: primeiro nome (+ segundo); formatos com nomeCompleto (capa de livro) usam o nome completo
 // Arte grande: CAMADA 1 fundo fixo · 2 recorte da crianca · 3 primeiro plano fixo (plaquinha, estrela, fitas, base) · 4 nome
 async function pqComp(P,c,canvas,escala){
   if(P.cfg.sousplat) return pqSous(P,c,canvas,escala);
@@ -287,6 +294,7 @@ async function pqComp(P,c,canvas,escala){
   }
   if(P.pp) x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
   if(P.logo){ const L=cfg.logo, la=pqLogoAj(P.id), lw=L.w*la.esc*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,(L.cx+la.dx)*W-lw/2,(L.cy+la.dy)*H-lh/2,lw,lh); }
+  if(cfg.certificado) return pqCert(P,c,x,W,H);
   if(cfg.semNome) return;
   // CAMADA 4: nome, Fredoka Bold 700, maiusculas, centralizado pelos limites reais das letras (com acentos)
   const nome=pqNomeComp(c,cfg.nomeCompleto), fam='Fredoka, sans-serif';
@@ -307,6 +315,18 @@ async function pqComp(P,c,canvas,escala){
     const g=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g.addColorStop(0,'#164C9A'); g.addColorStop(0.55,'#00265E'); g.addColorStop(1,'#001B50');
     x.fillStyle=g; x.fillText(ln,X,Y);
   });
+}
+// Certificado: nome cursivo, assinatura do aluno (lista de nomes manuscritos) e da professora da turma
+async function pqCert(P,c,x,W,H){
+  const K=P.cfg.certificado, ce=P.cert, nome=pqNomeComp(c,true);
+  let fs=H*0.04; x.textAlign='left'; x.textBaseline='alphabetic'; const bw=K.nome.w*W;
+  for(let i=0;i<60;i++){ x.font=`italic 700 ${fs}px "${K.fonte}", cursive`; const t=x.measureText(nome); if(t.actualBoundingBoxLeft+t.actualBoundingBoxRight<=bw&&fs*0.8<=K.nome.h*H*1.6) break; fs*=0.97; }
+  const tm=x.measureText(nome); x.fillStyle='#0F1E6E';
+  x.fillText(nome,K.nome.cx*W-(tm.actualBoundingBoxRight-tm.actualBoundingBoxLeft)/2+tm.actualBoundingBoxLeft,K.nome.cy*H+(tm.actualBoundingBoxAscent-tm.actualBoundingBoxDescent)/2);
+  const base=pqDir(P.id), vq='?v='+(P.cfg.versao||1);
+  const fit=(img,B)=>{ const bwp=B.w*W, bhp=B.h*H, r=Math.min(bwp/img.naturalWidth,bhp/img.naturalHeight), w=img.naturalWidth*r, h=img.naturalHeight*r; x.drawImage(img,B.x*W+(bwp-w)/2,B.y*H+bhp-h,w,h); }; // contido na caixa, apoiado na linha
+  try{ const a=ce.ass[c.slug]||(ce.ass[c.slug]=await loadImg(`../${F.ano}/nomes-manuscritos/${c.slug}.webp${vq}`)); fit(a,K.aluno); }catch(e){}
+  const pn=ce.profs[c.slug]; if(pn){ try{ const s=ce.sig[pn]||(ce.sig[pn]=await loadImg(`${base}${K.profDir}${pn}.png${vq}`)); fit(s,K.prof); }catch(e){} }
 }
 // Sousplat: 1 branco circular · 2 desenho da crianca (recortado da folha) · 3 arte-mae fixa (janela vazada) · 4 nome manuscrito (multiplicado sobre a placa creme)
 async function pqSous(P,c,canvas,escala){

@@ -1,0 +1,45 @@
+{
+ "composicao": true,
+ "fotoRotulo": "beca",
+ "tamanhoPx": [
+  1748,
+  2480
+ ],
+ "tamanhoCm": [
+  14.8,
+  21
+ ],
+ "dpi": 300,
+ "fundo": "fundo.webp",
+ "janela": "janela.webp",
+ "recortes": "../medalha/recortes/",
+ "ancora": [
+  0.479,
+  0.2026
+ ],
+ "semNome": true,
+ "certificado": {
+  "nome": {
+   "cx": 0.499,
+   "cy": 0.5186,
+   "w": 0.64,
+   "h": 0.043
+  },
+  "aluno": {
+   "x": 0.335,
+   "y": 0.663,
+   "w": 0.33,
+   "h": 0.025
+  },
+  "prof": {
+   "x": 0.311,
+   "y": 0.7145,
+   "w": 0.377,
+   "h": 0.04
+  },
+  "profDir": "prof/",
+  "profs": "professoras.json",
+  "fonte": "Lobster Two"
+ },
+ "versao": 2
+}
