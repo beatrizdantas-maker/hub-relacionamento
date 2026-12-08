@@ -81,6 +81,8 @@ for (const ano of anos) {
   // plaquinhas (moldura, config, rostos e QR do video de cada crianca): <ano>/plaquinha/ -> dist/<ano>/plaquinha/
   const pqDir = path.join(base, 'impressoes');
   if (fs.existsSync(pqDir)) fs.cpSync(pqDir, path.join(dist, ano, 'impressoes'), { recursive: true });
+  const nmDir = path.join(base, 'nomes-manuscritos');
+  if (fs.existsSync(nmDir)) fs.cpSync(nmDir, path.join(dist, ano, 'nomes-manuscritos'), { recursive: true });
   // QR codes (gerados uma vez, ver 2026/qr/): copiados para dist/<ano>/qr/
   const qrDir = path.join(base, 'qr');
   if (fs.existsSync(qrDir)) {
