@@ -11,17 +11,17 @@
   "dpi": 300,
   "fundo": "fundo.webp",
   "primeiroPlano": "primeiro-plano.webp",
-  "primeiroPlanoY": 0.545656,
+  "primeiroPlanoY": 0.595545,
   "ancora": [
     0.502,
     0.265
   ],
   "nomeCampo": [
     0.5,
-    0.69578,
+    0.74567,
     0.36,
     0.085
   ],
   "nomeFonte": 0.1,
-  "versao": 10
+  "versao": 11
 }
