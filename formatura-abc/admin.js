@@ -27,6 +27,8 @@ async function carregar(){
   try{ const pr=await fetch(`${SB.url}/rest/v1/admins?select=papel`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const pj=pr.ok?await pr.json():[]; papel=(pj[0]&&pj[0].papel)||'admin'; if(papel==='fotos'&&aba==='respostas') aba='album'; }catch(e){ papel='admin'; }
   try{ const f=await fetch(`${SB.url}/rest/v1/album_fotos?select=id,crianca_slug,caminho,origem,autor,oculta,criado_em&ano=eq.${F.ano}&order=criado_em.asc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); fotosDb=f.ok?await f.json():[]; }catch(e){ fotosDb=[]; }
   try{ const f=await fetch(`${SB.url}/rest/v1/cartas_professora?select=crianca_slug,texto&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); const cj=f.ok?await f.json():[]; cartasDb={}; cj.forEach(x=>cartasDb[x.crianca_slug]=x.texto); }catch(e){ cartasDb={}; }
+  try{ const f=await fetch(`${SB.url}/rest/v1/letras_musica?select=crianca_slug,nome,professora,titulo,letra,editado,atualizado_em&ano=eq.${F.ano}&order=nome.asc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); letrasDb=f.ok?await f.json():[]; }catch(e){ letrasDb=[]; }
+  try{ const f=await fetch(`${SB.url}/rest/v1/prof_links?select=token,professora&ano=eq.${F.ano}`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); linksDb=f.ok?await f.json():[]; }catch(e){ linksDb=[]; }
   try{ const m=await fetch(`${SB.url}/rest/v1/mensagens_crianca?select=id,crianca_slug,nome,texto,aprovada,status,motivo,criado_em&ano=eq.${F.ano}&order=criado_em.desc`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+tk}}); msgs=m.ok?await m.json():[]; }catch(e){ msgs=[]; }
   return true;
 }
@@ -36,12 +38,12 @@ async function acaoMsg(id,metodo,corpo){
   await carregar(); view();
 }
 const nomeDe = slug => (K.find(c=>c.slug===slug)||{}).nome || slug;
-const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['qr','QR da festa'],['plaq','Impressões'],['cartas','Palavras da professora'],['virada','Virada do site']];
+const abas = () => { const todas=[['respostas','Respostas dos pais'],['mensagens','Mensagens'+(msgs.length?` (${msgs.length})`:'')],['album','Álbum'],['qr','QR da festa'],['plaq','Impressões'],['cartas','Palavras da professora'],['letras','Letras das músicas'],['virada','Virada do site']];
   const lista = papel==='fotos' ? todas.filter(([k])=>k==='album'||k==='qr') : todas;
   const sel = ANOS.length>1 ? `<div class="filt" style="align-items:center"><label for="selAno" class="priv" style="margin:0 8px 0 0">Edição:</label><select id="selAno">${ANOS.map(y=>`<option value="${y}"${y===anoSel?' selected':''}>${y} · ${esc(EDS[y].festa.tema||EDS[y].festa.titulo||'')}</option>`).join('')}</select></div>` : '';
   return sel+`<div class="filt" role="tablist" aria-label="Seção">${lista.map(([k,l])=>`<button type="button" role="tab" data-aba="${k}" class="${aba===k?'on':''}">${l}</button>`).join('')}</div>`; };
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='selAno'){ try{localStorage.setItem('abc-ano',e.target.value)}catch(x){} location.href=location.pathname+'?ano='+e.target.value; } });
-let papel='admin', virada=null, msgVirada='', fila=[], abrirFila=-1, qrMsg='', fotosDb=[], cartasDb={}, selSlug='', msgAlb='', msgCarta='';
+let papel='admin', virada=null, msgVirada='', fila=[], abrirFila=-1, qrMsg='', fotosDb=[], cartasDb={}, letrasDb=[], linksDb=[], msgLetras='', selSlug='', msgAlb='', msgCarta='';
 const TK=()=>ss.get('abc-admin-token');
 const H=(extra)=>({apikey:SB.anonKey,Authorization:'Bearer '+TK(),...(extra||{})});
 const slugSel=()=>selSlug&&K.some(c=>c.slug===selSlug)?selSlug:(K[0]||{}).slug;
@@ -158,6 +160,37 @@ function viewCartas(){
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;msgAlb='';msgCarta='';view();});
   $('#cs').onchange=e=>{selSlug=e.target.value;msgCarta='';viewCartas();};
   $('#cb').onclick=async()=>{ const ok=await salvarCarta(slug,$('#ct').value); msgCarta=ok?'Carta salva!':'Não consegui salvar. Entre novamente e tente de novo.'; viewCartas(); };
+}
+const PROFS=['nilsiene','silvana','jailsa'];
+async function sbAdmin(path,opt){ const tk=ss.get('abc-admin-token'); return fetch(`${SB.url}/rest/v1/${path}`,Object.assign({},opt,{headers:Object.assign({apikey:SB.anonKey,Authorization:'Bearer '+tk,'Content-Type':'application/json'},(opt||{}).headers)})); }
+async function importarLetras(){
+  const [seed,mp,lista]=await Promise.all(['letras-seed.json','impressoes/certificado/professoras.json','nomes-manuscritos/lista.json'].map(f=>fetch(`../${F.ano}/${f}`).then(r=>r.ok?r.json():(f==='letras-seed.json'?[]:{}))));
+  const sd={}; seed.forEach(x=>sd[x.slug]=x);
+  const linhas=K.filter(c=>mp[c.slug]).map(c=>{ const x=sd[c.slug]; return {ano:F.ano,crianca_slug:c.slug,nome:(x&&x.nome)||(lista[c.slug]||{}).completo||c.nome,professora:mp[c.slug],titulo:x?x.titulo:'',estilo:x?x.estilo:'',letra:x?x.letra:'',letra_original:x?x.letra:'',prompt_suno:x?x.prompt:''}; });
+  // só cria o que não existe; letras já importadas (e editadas pelas professoras) nunca são sobrescritas. Se uma criança já existe sem letra e agora há letra no arquivo, preenche.
+  const r=await sbAdmin('letras_musica?on_conflict=ano,crianca_slug',{method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify(linhas)}); if(!r.ok) return false;
+  for(const x of seed){ const ex=letrasDb.find(l=>l.crianca_slug===x.slug); if(ex&&!ex.letra.trim()) await sbAdmin(`letras_musica?ano=eq.${F.ano}&crianca_slug=eq.${x.slug}&letra=eq.`,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({titulo:x.titulo,estilo:x.estilo,letra:x.letra,letra_original:x.letra,prompt_suno:x.prompt})}); }
+  return true;
+}
+async function gerarLink(p){ await sbAdmin(`prof_links?ano=eq.${F.ano}&professora=eq.${p}`,{method:'DELETE'}); const r=await sbAdmin('prof_links',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({ano:F.ano,professora:p})}); return r.ok; }
+function viewLetras(){
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1), url=p=>{ const l=linksDb.find(x=>x.professora===p); return l?`${location.origin}/${F.ano}/letras/?t=${l.token}`:''; };
+  $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
+  <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Letras das músicas</h1></header>
+  <div class="wrap">${abas()}
+  ${SB?'':'<p class="card demo">Modo demonstração: precisa do banco de dados ligado.</p>'}
+  <section class="card sum"><p class="priv">Cada professora recebe um link só dela, onde lê (e pode editar) as letras das crianças da turma dela. O link não pede senha: só envie para a própria professora. Se o link vazar, toque em "Gerar novo link" e o antigo para de funcionar.</p>
+  <div class="row" style="justify-content:flex-start;margin:10px 0"><button class="btn alt" id="lim" type="button" ${SB?'':'disabled'}>Carregar letras novas</button><span class="okmsg" id="lm" role="status">${esc(msgLetras)}</span></div>
+  ${PROFS.map(p=>{ const L=letrasDb.filter(l=>l.professora===p), pr=L.filter(l=>l.letra.trim()).length, ed=L.filter(l=>l.editado).length, u=url(p);
+    return `<div class="card" style="margin:12px 0"><b style="font-size:1.1rem">Professora ${cap(p)}</b><p class="priv" style="margin:4px 0">${L.length} crianças · ${pr} letra${pr===1?'':'s'} pronta${pr===1?'':'s'} · ${ed} editada${ed===1?'':'s'} por ela</p>
+    ${u?`<input type="text" readonly value="${esc(u)}" style="width:100%" onclick="this.select()"><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-cp="${p}" type="button">Copiar link</button><a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener">Abrir</a><button class="btn alt" data-tx="${p}" type="button">Baixar letras (.txt)</button><button class="btn alt" data-nv="${p}" type="button">Gerar novo link</button></div>`
+      :`<div class="row" style="justify-content:flex-start;margin-top:8px"><button class="btn" data-nv="${p}" type="button" ${SB?'':'disabled'}>Gerar link</button></div>`}</div>`; }).join('')}
+  </section></div>`;
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;msgAlb='';msgCarta='';msgLetras='';view();});
+  $('#lim').onclick=async()=>{ msgLetras='Carregando…'; viewLetras(); const ok=await importarLetras(); await carregar(); msgLetras=ok?'Letras carregadas. Nada que as professoras já editaram foi apagado.':'Não consegui carregar. Entre novamente e tente de novo.'; viewLetras(); };
+  document.querySelectorAll('[data-nv]').forEach(b=>b.onclick=async()=>{ if(linksDb.some(x=>x.professora===b.dataset.nv)&&!confirm('Gerar um novo link? O link antigo deixa de funcionar.')) return; const ok=await gerarLink(b.dataset.nv); await carregar(); msgLetras=ok?'Link gerado.':'Não consegui gerar o link.'; viewLetras(); });
+  document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(url(b.dataset.cp)); b.textContent='Copiado!'; }catch(e){ b.textContent='Selecione e copie'; } });
+  document.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{ const t=letrasDb.filter(l=>l.professora===b.dataset.tx&&l.letra.trim()).map(l=>`=== ${l.nome} · ${l.titulo||''} ===\n\n${l.letra}\n`).join('\n\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})); a.download=`letras-${b.dataset.tx}.txt`; a.click(); });
 }
 const padraoVirada=()=>{ const x=new Date(F.data); x.setDate(x.getDate()+1); x.setHours(0,0,0,0); return x; };
 const paraInput=dt=>{ const p=n=>String(n).padStart(2,'0'); return `${dt.getFullYear()}-${p(dt.getMonth()+1)}-${p(dt.getDate())}T${p(dt.getHours())}:${p(dt.getMinutes())}`; };
@@ -483,6 +516,7 @@ function view(){
   if(aba==='qr') return viewQr();
   if(aba==='plaq'&&papel!=='fotos') return viewPlaq();
   if(aba==='cartas'&&papel!=='fotos') return viewCartas();
+  if(aba==='letras'&&papel!=='fotos') return viewLetras();
   const m=porCrianca(); const ok=K.filter(c=>m[c.slug]).length; const pct=Math.round(ok/K.length*100);
   const pend=K.filter(c=>!m[c.slug]);
   const lista=K.filter(c=>(filtro==='todos'||(filtro==='ok'?m[c.slug]:!m[c.slug]))&&(!busca||norm(c.nome).includes(norm(busca))));

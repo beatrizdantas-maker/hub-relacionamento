@@ -266,3 +266,12 @@ select option{background:#150f3d;color:#fff}
 .pqnm{width:100%;font:inherit;font-size:.8rem;padding:4px 6px;border:1px solid #c9c4e0;border-radius:6px;margin:4px 0}
 .pqaj{display:grid;gap:6px;width:min(94vw,640px);font-size:.85rem}.pqaj label{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center}
 .pqwarn{color:#b45309;font-size:.72rem}
+
+/* álbum em dois cartões */
+.albcards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.albcard{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 12px;border:0;border-radius:18px;background:var(--paper);color:var(--paper-ink);font:inherit;cursor:pointer;box-shadow:0 8px 18px #0006;text-align:center}
+.albcard .ic{font-size:2.6rem;line-height:1}.albcard b{font-size:1.05rem}.albcard small{opacity:.7}
+.albcard:active{transform:scale(.98)}
+.albback{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;background:#ffd23f;color:#1b1450;cursor:pointer}
+.albtit{margin:14px 0 0}
+@media(max-width:380px){.albcards{grid-template-columns:1fr}}

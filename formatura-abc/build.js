@@ -9,12 +9,12 @@ const IMG = /\.(jpe?g|png|webp|gif)$/i;
 const safe = o => JSON.stringify(o).replace(/</g, '\\u003c');
 fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
-for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'enviarfoto.js', 'logo.png','moldura.webp', 'noite-moldura.webp', 'baile-moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
+for (const f of ['styles.css', 'app.js', 'perguntas.js', 'questionario.js', 'admin.js', 'enviarfoto.js', 'letras.js', 'logo.png','moldura.webp', 'noite-moldura.webp', 'baile-moldura.webp', 'favicon.png', 'vercel.json']) fs.copyFileSync(path.join(root, f), path.join(dist, f));
 
 // cache-bust: acrescenta ?v=<hash> em css/js referenciados nas paginas geradas
 if (fs.existsSync(path.join(root,'fontes'))) fs.cpSync(path.join(root,'fontes'), path.join(dist,'fontes'), { recursive: true });
 const H = f => require('crypto').createHash('md5').update(fs.readFileSync(path.join(root, f))).digest('hex').slice(0, 8);
-const bust = html => html.replace(/(src|href)="((?:\.\.\/|\.\/)*)(styles\.css|app\.js|perguntas\.js|questionario\.js|admin\.js|enviarfoto\.js)"/g, (m, a, p, f) => `${a}="${p}${f}?v=${H(f)}"`);
+const bust = html => html.replace(/(src|href)="((?:\.\.\/|\.\/)*)(styles\.css|app\.js|perguntas\.js|questionario\.js|admin\.js|enviarfoto\.js|letras\.js)"/g, (m, a, p, f) => `${a}="${p}${f}?v=${H(f)}"`);
 const edicoes = {};
 const anos = fs.readdirSync(root).filter(d => /^\d{4}$/.test(d) && fs.existsSync(path.join(root, d, 'festa.json'))).sort();
 if (!anos.length) throw new Error('Nenhuma pasta de ano (ex.: 2026/) com festa.json encontrada.');
@@ -72,7 +72,7 @@ for (const ano of anos) {
   const lista = criancas.map(c => ({ slug: c.slug, nome: c.nome, emoji: c.emoji, foto: primeiraFoto[c.slug] || '' }));
   const fAno = { ...festa, ano: Number(ano) };
   edicoes[ano] = { festa: fAno, criancas: lista };
-  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['enviar-foto', 'enviarfoto', 'Fotos da festa']]) {
+  for (const [pasta, js, titulo] of [['questionario', 'questionario', 'Questionário'], ['enviar-foto', 'enviarfoto', 'Fotos da festa'], ['letras', 'letras', 'Letras das músicas']]) {
     fs.mkdirSync(path.join(dist, ano, pasta), { recursive: true });
     fs.writeFileSync(path.join(dist, ano, pasta, 'index.html'),
       tplQ.replace('__TITLE__', `${titulo} ${ano} · ${festa.tema || festa.titulo}`).replace('__JS__', js).replace('__DATA__', safe({ festa: fAno, criancas: lista })).split('__ROOT__').join('../../'));
