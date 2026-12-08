@@ -39,7 +39,7 @@ function desenhar(){
 }
 (async()=>{
   if(!SB||!token){ $('#app').innerHTML='<div class="lt"><h1>Link inválido</h1><p>Peça à coordenação o link completo.</p></div>'; return; }
-  try{ await carregar(); if(!itens.length){ $('#app').innerHTML='<div class="lt"><h1>Link inválido ou desativado</h1><p>Peça à coordenação o link atualizado.</p></div>'; return; } desenhar(); }
+  try{ await carregar(); if(!itens.length){ $('#app').innerHTML='<div class="lt"><h1>Este link não está mais ativo</h1><p>Provavelmente foi substituído por um link novo. Peça à coordenação o link atualizado.</p></div>'; return; } desenhar(); }
   catch(e){ $('#app').innerHTML='<div class="lt"><h1>Não consegui carregar</h1><p>Confira a internet e abra o link de novo.</p></div>'; }
 })();
 })();
