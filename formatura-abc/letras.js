@@ -24,6 +24,7 @@ function desenhar(){
   <p>Aqui estão as letras das músicas das crianças da sua turma (${prontas} pronta${prontas===1?'':'s'} de ${itens.length}). Leia com calma e, se quiser mudar algo, edite o texto e toque em <b>Salvar</b>.</p>
   <p class="dica">Os trechos entre colchetes, como <b>[Verse 1]</b> e <b>[Chorus]</b>, só indicam a parte da música. Pode alterar as frases à vontade, mas mantenha esses marcadores nos lugares. As letras ainda não estão gravadas: ao salvar, a versão que você deixou é a que vai virar música.</p>
   ${itens.map(i=>i.letra.trim()?`<section class="it" data-s="${esc(i.crianca_slug)}"><h2>${esc(i.nome)}</h2>
+    ${i.estilo?`<p style="margin:0 0 10px"><b>🎵 Estilo da música:</b> ${esc(i.estilo)}</p>`:''}
     <label>Título da música<input type="text" class="tt" maxlength="200" value="${esc(i.titulo||'')}"></label>
     <label style="display:block;margin-top:10px">Letra<textarea class="lx" maxlength="8000">${esc(i.letra)}</textarea></label>
     <div class="bt"><button type="button" class="sv">💾 Salvar</button><button type="button" class="alt cp">Copiar letra</button><span class="ok" role="status">${i.editado?'Editada em '+fmt(i.atualizado_em):''}</span></div></section>`
