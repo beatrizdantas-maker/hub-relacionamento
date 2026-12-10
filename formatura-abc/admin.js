@@ -274,6 +274,7 @@ const FORMATOS=[
   {id:'sousplat',titulo:'Sousplat redondo · Desenho da criança',semNome:true,desc:'O desenho e o nome escritos pela própria criança (extraídos da folha fotografada) dentro da arte Dreams Park. Formato circular, fundo externo transparente e fundo interno branco; PNG de 35 cm de diâmetro (4134 × 4134 px), 300 dpi.',comp:true},
   {id:'certificado',titulo:'A5 · Certificado Doutor do ABC',desc:'Certificado A5 (14,8 × 21 cm, 1748 × 2480 px, 300 dpi): foto de beca da criança acima da fita, nome completo em letra cursiva, assinatura da criança (da lista de nomes manuscritos) em Aluno e assinatura da professora da turma em Professora.',comp:true},
   {id:'telao',titulo:'Telão · 1920 × 1080 (16:9)',nomeCompleto:true,desc:'Arte-mãe do telão ("Minha História no Dreams Park"): criança de farda (fundo removido) dentro da janela dourada, com o NOME COMPLETO na placa creme. 1920 × 1080 px.',comp:true},
+  {id:'placa-turmas',unico:true,titulo:'Placa · Assinaturas por turma (Turma A, B e C)',desc:'Arte-mãe da placa com as assinaturas manuscritas das crianças, em ordem alfabética, dentro do quadro de cada turma. Uma peça só, 2896 × 2172 px.'},
   {id:'capa-livro',titulo:'A4 · Capa de livro',nomeCompleto:true,desc:'Criança em busto sobre a janela dourada, com o NOME COMPLETO na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
 ];
 const loadImg=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=()=>no(new Error('imagem '+src)); i.src=src; });
@@ -492,6 +493,7 @@ async function viewPlaq(){
     document.querySelectorAll('[data-esc]').forEach(b=>b.onclick=()=>{pqFmt=b.dataset.esc;viewPlaq();});
     return;
   }
+  if(pqFmt==='placa-turmas') return viewPlacaTurmas();
   const FM=FORMATOS.filter(f=>f.id===pqFmt);
   $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div>
   <span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header>
@@ -509,6 +511,27 @@ async function viewPlaq(){
   document.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{ const [f,s]=b.dataset.pd.split(':'); pqPng(f,s); });
   document.querySelectorAll('[data-pn]').forEach(i=>i.onchange=async()=>{ const nm=lsGet(pqNK(fmNC()),{}); nm[i.dataset.pn]=i.value.trim(); lsSet(pqNK(fmNC()),nm); i.value=pqNomeComp({slug:i.dataset.pn,nome:i.value},fmNC()); const P=await pqLoad(pqFmt), cv=document.querySelector(`canvas[data-pc="${pqFmt}:${i.dataset.pn}"]`); pqDesenhar(P,K.find(k=>k.slug===i.dataset.pn),cv,360/P.W); });
   for(const fm of FM){ try{ const P=await pqLoad(fm.id); if(fm.comp) document.querySelectorAll('[data-pw]').forEach(w=>{ w.textContent=pqAviso(P,K.find(k=>k.slug===w.dataset.pw)); }); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
+}
+const PTP=[['nilsiene','Nilsiene'],['jailsa','Jailsa'],['silvana','Silvana']];
+async function placaDesenhar(cv,cfg,fundo,profs,sigs,map){
+  const W=cfg.tamanhoPx[0],H=cfg.tamanhoPx[1]; cv.width=W; cv.height=H; const x=cv.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(fundo,0,0,W,H);
+  cfg.turmas.forEach((t,ti)=>{ const prof=map[ti]||t.prof, kids=K.filter(k=>profs[k.slug]===prof).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')); if(!kids.length) return;
+    const [bx,by,bw,bh]=t.box, cols=cfg.cols||2, rows=Math.ceil(kids.length/cols), cw=bw*W/cols, ch=bh*H/rows;
+    kids.forEach((k,i)=>{ const im=sigs[k.slug]; if(!im) return; const col=Math.floor(i/rows), row=i%rows, cx=bx*W+col*cw, cy=by*H+row*ch, mw=cw*0.94, mh=ch*0.86; let w=mw, h=w*im.naturalHeight/im.naturalWidth; if(h>mh){ h=mh; w=h*im.naturalWidth/im.naturalHeight; } x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); }); });
+}
+async function viewPlacaTurmas(){
+  const base=pqDir('placa-turmas'); $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div><span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header><div class="wrap">${abas()}<button class="btn alt" type="button" id="pqvolta">← Escolher outro tamanho</button><section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">Placa · Assinaturas por turma</h2><p class="priv">Escolha a professora de cada quadro. As assinaturas entram em ordem alfabética. Exportação em 300 dpi.</p><div id="ptsel" class="row" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="ptpng">Baixar PNG</button></div><p class="priv" id="ptst" role="status">Montando…</p><canvas id="ptcv" style="width:100%;max-width:760px;height:auto;border-radius:10px;background:#fff"></canvas></section></div>`;
+  document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(aba!=='plaq')pqFmt=null;view();}); $('#pqvolta').onclick=()=>{pqFmt=null;viewPlaq();};
+  try{
+    const cfg=await (await fetch(base+'config.json',{cache:'no-store'})).json(), vq='?v='+cfg.versao, profs=await (await fetch(`../${F.ano}/impressoes/certificado/professoras.json`)).json(), fundo=await loadImg(base+cfg.fundo+vq), sigs={};
+    await Promise.all(K.map(async k=>{ try{ sigs[k.slug]=await loadImg(`../${F.ano}/nomes-manuscritos/${k.slug}.webp`); }catch(e){} }));
+    const map=lsGet('abc-pq-placa-map',[]).length?lsGet('abc-pq-placa-map',[]):cfg.turmas.map(t=>t.prof), cv=$('#ptcv');
+    $('#ptsel').innerHTML=cfg.turmas.map((t,i)=>`<label class="priv">${t.rotulo}: <select data-pti="${i}">${PTP.map(p=>`<option value="${p[0]}"${map[i]===p[0]?' selected':''}>${p[1]}</option>`).join('')}</select></label>`).join(' ');
+    const rd=async()=>{ await placaDesenhar(cv,cfg,fundo,profs,sigs,map); const sem=K.filter(k=>!sigs[k.slug]).length; $('#ptst').textContent=sem?`${sem} criança(s) sem assinatura na lista.`:'Pronto.'; };
+    document.querySelectorAll('[data-pti]').forEach(s=>s.onchange=async()=>{ map[+s.dataset.pti]=s.value; lsSet('abc-pq-placa-map',map); await rd(); });
+    $('#ptpng').onclick=async()=>{ await rd(); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),`placa-turmas-${F.ano}.png`); };
+    await rd();
+  }catch(e){ $('#ptst').textContent='Erro: '+e.message; }
 }
 function view(){
   if(aba==='mensagens') return viewMsgs();

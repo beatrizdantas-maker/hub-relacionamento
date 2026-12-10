@@ -1,0 +1,41 @@
+{
+ "tamanhoPx": [
+  2896,
+  2172
+ ],
+ "fundo": "fundo.webp",
+ "versao": 1,
+ "cols": 2,
+ "turmas": [
+  {
+   "rotulo": "Turma A",
+   "prof": "nilsiene",
+   "box": [
+    0.043,
+    0.493,
+    0.279,
+    0.299
+   ]
+  },
+  {
+   "rotulo": "Turma B",
+   "prof": "jailsa",
+   "box": [
+    0.3735,
+    0.493,
+    0.256,
+    0.299
+   ]
+  },
+  {
+   "rotulo": "Turma C",
+   "prof": "silvana",
+   "box": [
+    0.684,
+    0.493,
+    0.27,
+    0.299
+   ]
+  }
+ ]
+}
