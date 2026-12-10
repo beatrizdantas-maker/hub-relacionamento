@@ -513,22 +513,27 @@ async function viewPlaq(){
   for(const fm of FM){ try{ const P=await pqLoad(fm.id); if(fm.comp) document.querySelectorAll('[data-pw]').forEach(w=>{ w.textContent=pqAviso(P,K.find(k=>k.slug===w.dataset.pw)); }); for(const cv of document.querySelectorAll(`canvas[data-pc^="${fm.id}:"]`)){ if(aba!=='plaq') return; await pqDesenhar(P,K.find(k=>k.slug===cv.dataset.pc.split(':')[1]),cv,360/P.W); } }catch(e){ const s=$('#pqst-'+fm.id); if(s) s.textContent='Moldura deste formato não encontrada para esta edição.'; } }
 }
 const PTP=[['nilsiene','Nilsiene'],['jailsa','Jailsa'],['silvana','Silvana']];
+function placaAparar(im){ // recorta as margens vazias da assinatura (pela tinta)
+  const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const q=c.getContext('2d'); q.drawImage(im,0,0); const d=q.getImageData(0,0,c.width,c.height).data; let x0=c.width,y0=c.height,x1=0,y1=0;
+  for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++) if(d[(y*c.width+x)*4+3]>40){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
+  if(x1<=x0||y1<=y0) return c; const o=document.createElement('canvas'); o.width=x1-x0+1; o.height=y1-y0+1; o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height); return o;
+}
 async function placaDesenhar(cv,cfg,fundo,profs,sigs,map){
   const W=cfg.tamanhoPx[0],H=cfg.tamanhoPx[1]; cv.width=W; cv.height=H; const x=cv.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(fundo,0,0,W,H);
   cfg.turmas.forEach((t,ti)=>{ const prof=map[ti]||t.prof, kids=K.filter(k=>profs[k.slug]===prof).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')); if(!kids.length) return;
     const [bx,by,bw,bh]=t.box, cols=cfg.cols||2, rows=Math.ceil(kids.length/cols), cw=bw*W/cols, ch=bh*H/rows;
-    kids.forEach((k,i)=>{ const im=sigs[k.slug]; if(!im) return; const col=Math.floor(i/rows), row=i%rows, cx=bx*W+col*cw, cy=by*H+row*ch, mw=cw*0.94, mh=ch*0.86; let w=mw, h=w*im.naturalHeight/im.naturalWidth; if(h>mh){ h=mh; w=h*im.naturalWidth/im.naturalHeight; } x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); }); });
+    kids.forEach((k,i)=>{ const im=sigs[k.slug]; if(!im) return; const col=Math.floor(i/rows), row=i%rows, cx=bx*W+col*cw, cy=by*H+row*ch, mw=cw*0.94, mh=ch*0.86; const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height; let w=mw, h=w*ih/iw; if(h>mh){ h=mh; w=h*iw/ih; } x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); }); });
 }
 async function viewPlacaTurmas(){
-  const base=pqDir('placa-turmas'); $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div><span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header><div class="wrap">${abas()}<button class="btn alt" type="button" id="pqvolta">← Escolher outro tamanho</button><section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">Placa · Assinaturas por turma</h2><p class="priv">Escolha a professora de cada quadro. As assinaturas entram em ordem alfabética. Exportação em 300 dpi.</p><div id="ptsel" class="row" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="ptpng">Baixar PNG</button></div><p class="priv" id="ptst" role="status">Montando…</p><canvas id="ptcv" style="width:100%;max-width:760px;height:auto;border-radius:10px;background:#fff"></canvas></section></div>`;
+  const base=pqDir('placa-turmas'); $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div><span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header><div class="wrap">${abas()}<button class="btn alt" type="button" id="pqvolta">← Escolher outro tamanho</button><section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">Placa · Assinaturas por turma</h2><p class="priv">Escolha a professora de cada quadro. As assinaturas (nome e segundo nome, como "Maria de Fátima") entram em ordem alfabética. Exportação em 300 dpi.</p><div id="ptsel" class="row" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="ptpng">Baixar PNG</button></div><p class="priv" id="ptst" role="status">Montando…</p><canvas id="ptcv" style="width:100%;max-width:760px;height:auto;border-radius:10px;background:#fff"></canvas></section></div>`;
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{aba=b.dataset.aba;if(aba!=='plaq')pqFmt=null;view();}); $('#pqvolta').onclick=()=>{pqFmt=null;viewPlaq();};
   try{
     const cfg=await (await fetch(base+'config.json',{cache:'no-store'})).json(), vq='?v='+cfg.versao, profs=await (await fetch(`../${F.ano}/impressoes/certificado/professoras.json`)).json(), fundo=await loadImg(base+cfg.fundo+vq), sigs={};
-    await Promise.all(K.map(async k=>{ try{ sigs[k.slug]=await loadImg(`../${F.ano}/nomes-manuscritos/${k.slug}.webp`); }catch(e){} }));
-    const map=lsGet('abc-pq-placa-map',[]).length?lsGet('abc-pq-placa-map',[]):cfg.turmas.map(t=>t.prof), cv=$('#ptcv');
+    await Promise.all(K.map(async k=>{ try{ sigs[k.slug]=placaAparar(await loadImg(`../${F.ano}/impressoes/sousplat/nomes/${k.slug}.webp`)); }catch(e){} }));
+    const map=lsGet('abc-pq-placa-map2',[]).length?lsGet('abc-pq-placa-map2',[]):cfg.turmas.map(t=>t.prof), cv=$('#ptcv');
     $('#ptsel').innerHTML=cfg.turmas.map((t,i)=>`<label class="priv">${t.rotulo}: <select data-pti="${i}">${PTP.map(p=>`<option value="${p[0]}"${map[i]===p[0]?' selected':''}>${p[1]}</option>`).join('')}</select></label>`).join(' ');
     const rd=async()=>{ await placaDesenhar(cv,cfg,fundo,profs,sigs,map); const sem=K.filter(k=>!sigs[k.slug]).length; $('#ptst').textContent=sem?`${sem} criança(s) sem assinatura na lista.`:'Pronto.'; };
-    document.querySelectorAll('[data-pti]').forEach(s=>s.onchange=async()=>{ map[+s.dataset.pti]=s.value; lsSet('abc-pq-placa-map',map); await rd(); });
+    document.querySelectorAll('[data-pti]').forEach(s=>s.onchange=async()=>{ map[+s.dataset.pti]=s.value; lsSet('abc-pq-placa-map2',map); await rd(); });
     $('#ptpng').onclick=async()=>{ await rd(); baixar(new Blob([await pngComDpi(cv)],{type:'image/png'}),`placa-turmas-${F.ano}.png`); };
     await rd();
   }catch(e){ $('#ptst').textContent='Erro: '+e.message; }
