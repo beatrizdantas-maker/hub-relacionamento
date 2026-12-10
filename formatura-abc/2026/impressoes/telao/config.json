@@ -1,0 +1,37 @@
+{
+  "composicao": true,
+  "fotoRotulo": "telao",
+  "tamanhoPx": [
+    1920,
+    1080
+  ],
+  "tamanhoCm": [
+    50.8,
+    28.58
+  ],
+  "dpi": 96,
+  "fundo": "fundo.webp",
+  "janela": "janela.webp",
+  "recortes": "../53x65/recortes/",
+  "ancora": [
+    0.4941,
+    0.4283
+  ],
+  "nomeCompleto": true,
+  "nomeCampo": [
+    0.4941,
+    0.7917,
+    0.185,
+    0.07
+  ],
+  "nomeCampo2": [
+    0.4941,
+    0.7917,
+    0.185,
+    0.095
+  ],
+  "nomeFonte": 0.05,
+  "versao": 2,
+  "escMax": 1.5,
+  "nomesLista": true
+}
