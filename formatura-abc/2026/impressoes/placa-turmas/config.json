@@ -4,12 +4,12 @@
   2172
  ],
  "fundo": "fundo.webp",
- "versao": 1,
+ "versao": 2,
  "cols": 2,
  "turmas": [
   {
    "rotulo": "Turma A",
-   "prof": "nilsiene",
+   "prof": "jailsa",
    "box": [
     0.043,
     0.493,
@@ -19,7 +19,7 @@
   },
   {
    "rotulo": "Turma B",
-   "prof": "jailsa",
+   "prof": "nilsiene",
    "box": [
     0.3735,
     0.493,
