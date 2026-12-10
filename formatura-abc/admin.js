@@ -518,11 +518,15 @@ function placaAparar(im){ // recorta as margens vazias da assinatura (pela tinta
   for(let y=0;y<c.height;y++) for(let x=0;x<c.width;x++) if(d[(y*c.width+x)*4+3]>40){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; }
   if(x1<=x0||y1<=y0) return c; const o=document.createElement('canvas'); o.width=x1-x0+1; o.height=y1-y0+1; o.getContext('2d').drawImage(c,x0,y0,o.width,o.height,0,0,o.width,o.height); return o;
 }
+const PTCOR=[['#FFD3E6','#A3125A'],['#CFE6FF','#0A4AA6'],['#FFEBA8','#8A4B00'],['#D2F2C2','#1E6E12'],['#E3D6FF','#512AA8']];
 async function placaDesenhar(cv,cfg,fundo,profs,sigs,map){
   const W=cfg.tamanhoPx[0],H=cfg.tamanhoPx[1]; cv.width=W; cv.height=H; const x=cv.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(fundo,0,0,W,H);
   cfg.turmas.forEach((t,ti)=>{ const prof=map[ti]||t.prof, kids=K.filter(k=>profs[k.slug]===prof).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')); if(!kids.length) return;
     const [bx,by,bw,bh]=t.box, cols=cfg.cols||2, rows=Math.ceil(kids.length/cols), cw=bw*W/cols, ch=bh*H/rows;
-    kids.forEach((k,i)=>{ const im=sigs[k.slug]; if(!im) return; const col=Math.floor(i/rows), row=i%rows, cx=bx*W+col*cw, cy=by*H+row*ch, mw=cw*0.94, mh=ch*0.86; const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height; let w=mw, h=w*ih/iw; if(h>mh){ h=mh; w=h*iw/ih; } x.drawImage(im,cx+(cw-w)/2,cy+(ch-h)/2,w,h); }); });
+    kids.forEach((k,i)=>{ const im=sigs[k.slug]; if(!im) return; const col=Math.floor(i/rows), row=i%rows, cx=bx*W+col*cw, cy=by*H+row*ch, mw=cw*0.94, mh=ch*0.86; const iw=im.naturalWidth||im.width, ih=im.naturalHeight||im.height, pi=(i+col*2)%PTCOR.length, pc=PTCOR[pi]; // etiqueta colorida por nome, com a tinta da mesma cor
+      const pw=cw*0.95, ph=ch*0.86, px=cx+(cw-pw)/2, py=cy+(ch-ph)/2; x.save(); x.beginPath(); x.roundRect(px,py,pw,ph,ph*0.5); x.fillStyle=pc[0]; x.fill(); x.lineWidth=ph*0.07; x.strokeStyle='#fff'; x.stroke(); x.restore();
+      const t=document.createElement('canvas'); t.width=iw; t.height=ih; const q=t.getContext('2d'); q.drawImage(im,0,0); q.globalCompositeOperation='source-in'; q.fillStyle=pc[1]; q.fillRect(0,0,iw,ih);
+      const mw2=pw*0.9, mh2=ph*0.74; let w=mw2, h=w*ih/iw; if(h>mh2){ h=mh2; w=h*iw/ih; } x.drawImage(t,cx+(cw-w)/2,cy+(ch-h)/2,w,h); }); });
 }
 async function viewPlacaTurmas(){
   const base=pqDir('placa-turmas'); $('#app').innerHTML=`<header class="fhead"><div class="sign" style="position:static;transform:none;display:inline-block">DREAM <i>PARK</i></div><span class="tag" style="margin-top:14px">Área administrativa</span><h1>Impressões ${F.ano}</h1></header><div class="wrap">${abas()}<button class="btn alt" type="button" id="pqvolta">← Escolher outro tamanho</button><section class="card sum"><h2 style="margin:0 0 6px;font-size:1.1rem">Placa · Assinaturas por turma</h2><p class="priv">Escolha a professora de cada quadro. As assinaturas (nome e segundo nome, como "Maria de Fátima") entram em ordem alfabética. Exportação em 300 dpi.</p><div id="ptsel" class="row" style="justify-content:flex-start"></div><div class="row" style="justify-content:flex-start"><button class="btn" type="button" id="ptpng">Baixar PNG</button></div><p class="priv" id="ptst" role="status">Montando…</p><canvas id="ptcv" style="width:100%;max-width:760px;height:auto;border-radius:10px;background:#fff"></canvas></section></div>`;
