@@ -112,7 +112,37 @@ for (const ano of anos) {
 console.log(`✔ dist/admin/  (edicoes: ${anos.join(', ')})`);
 const nada = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ABC da UNICA</title><p style="font-family:sans-serif;padding:2rem;text-align:center">Use o link exclusivo enviado à sua família.</p>';
 fs.writeFileSync(path.join(dist, 'index.html'), nada);
-for (const ano of anos) { fs.mkdirSync(path.join(dist, ano), { recursive: true }); fs.writeFileSync(path.join(dist, ano, 'index.html'), nada); }
+// pagina geral da edicao: lista de todos os formandos (nome e sobrenome), cada um leva a pagina da crianca
+for (const ano of anos) {
+  fs.mkdirSync(path.join(dist, ano), { recursive: true });
+  const ed = edicoes[ano]; let nm = {};
+  try { nm = JSON.parse(fs.readFileSync(path.join(root, ano, 'nomes-manuscritos', 'lista.json'), 'utf8')); } catch (e) {}
+  const escH = t => String(t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const itens = ed.criancas.map(c => ({ slug: c.slug, nome: (nm[c.slug] && nm[c.slug].sousplat) || c.nome, comp: (nm[c.slug] && nm[c.slug].completo) || c.nome }));
+  const rep = {}; for (const i of itens) rep[i.nome] = (rep[i.nome] || 0) + 1;
+  for (const i of itens) if (rep[i.nome] > 1) i.nome = i.comp.split(' ').slice(0, 3).join(' ');   // nomes iguais: acrescenta o 3o nome
+  itens.sort((x, y) => x.nome.localeCompare(y.nome, 'pt-BR'));
+  const f = ed.festa;
+  fs.writeFileSync(path.join(dist, ano, 'index.html'), `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>${escH(f.subtitulo || f.titulo)} · ${ano}</title><link rel="icon" type="image/png" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../styles.css">
+<style>.lista{list-style:none;margin:24px auto;padding:0;max-width:1100px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lista a{display:block;text-align:center;padding:14px 12px;border-radius:14px;background:var(--glass);border:2px solid var(--line);color:#fff;font-weight:800;font-size:clamp(1.05rem,2.6vw,1.5rem);text-decoration:none}
+.lista a:hover,.lista a:focus{border-color:var(--yellow);color:var(--yellow)}
+html.tl .marca,html.tl footer,html.tl .btn,html.tl .sub{display:none}html.tl .fhead{max-width:none;padding:1.5vh 0 0}html.tl .lista{max-width:none;padding:0 2.5vw;margin:1.5vh auto;grid-template-columns:repeat(6,1fr);gap:.8vw}html.tl .lista a{font-size:1.55vw;padding:.7vw .4vw}html.tl h1{font-size:3.4vw;margin:.5vh 0}html.tl body{overflow:hidden}
+@media (min-width:1500px){.lista{max-width:none;padding:0 3vw;grid-template-columns:repeat(4,1fr)}.lista a{font-size:2.1vw;padding:1.4vw}}</style></head>
+<body><header class="marca"><img src="../logo.png" alt="UNICA Master" height="84"></header>
+<main><header class="fhead"><span class="tag">${escH(f.tema || f.evento || 'Formatura')}</span><h1>${escH(f.subtitulo || f.titulo)}</h1>
+<p class="sub" style="margin-top:10px">Toque no nome do seu formando para abrir a página dele.</p></header>
+<ul class="lista wrap">${itens.map(i => `<li><a href="${escH(i.slug)}/">${escH(i.nome)}</a></li>`).join('')}</ul>
+<p class="wrap" style="text-align:center"><a class="btn" href="enviar-foto/">📸 Enviar fotos da festa</a></p></main>
+<footer class="wrap">© UNICA Master desde 2025. Todos os direitos reservados.</footer><script>if(/[?&]telao/.test(location.search))document.documentElement.className='tl'</script></body></html>
+`);
+  console.log(`✔ dist/${ano}/  (lista com ${itens.length} formandos)`);
+}
 
 // aplica o cache-bust em todas as paginas html geradas
 (function walk(d) { for (const n of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, n.name); if (n.isDirectory()) { if (n.name !== 'fotos') walk(p); } else if (n.name.endsWith('.html')) { const h = fs.readFileSync(p, 'utf8'), b = bust(h); if (b !== h) fs.writeFileSync(p, b); } } })(dist);
