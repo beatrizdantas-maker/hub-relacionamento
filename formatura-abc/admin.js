@@ -132,6 +132,7 @@ function viewQr(){
   <div class="wrap">${abas()}
   <section class="card sum"><p class="priv">Quem escanear abre a página para enviar fotos da festa. A foto entra no álbum de cada criança marcada, na hora. Imprima o QR geral para cartazes e o QR de cada criança para o ingresso ou o convite.</p>
     <div class="qrg"><figure class="qrc"><img src="../${F.ano}/qr/geral.svg" alt="QR geral"><figcaption><b>QR geral (cartaz)</b><br><span class="priv">${esc(link(''))}</span><br><a href="../${F.ano}/qr/geral.svg" download="qr-geral.svg">Baixar</a></figcaption></figure></div>
+    <p class="priv" style="margin-top:14px"><b>Fotos ao vivo (convidados):</b> <a href="${base}fotos-ao-vivo/" target="_blank">${esc(base)}fotos-ao-vivo/</a><br><b>Telão da festa (tela cheia):</b> <a href="${base}fotos-ao-vivo/?telao=1" target="_blank">${esc(base)}fotos-ao-vivo/?telao=1</a></p>
     <div class="row" style="justify-content:flex-start"><button class="btn alt" type="button" id="qimp">Imprimir esta página</button></div></section>
   <h3 style="margin:18px 0 8px">QR de cada criança</h3>
   <div class="qrg">${K.map(c=>`<figure class="qrc"><img src="../${F.ano}/qr/${esc(c.slug)}.svg" alt="QR de ${esc(c.nome)}" loading="lazy"><figcaption><b>${esc(c.nome)}</b><br><a href="../${F.ano}/qr/${esc(c.slug)}.svg" download="qr-${esc(c.slug)}.svg">Baixar</a></figcaption></figure>`).join('')}</div></div>`;
