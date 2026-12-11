@@ -58,7 +58,7 @@ const hero = `
   ${fotos6.length>1?`<div class="dots">${fotos6.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''}
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
-  ? (C.introducao?'<a href="#apresentacao">Apresentação</a>':'')+'<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#turma">Turma</a><a href="#videos">Vídeos</a>'
+  ? (C.introducao?'<a href="#apresentacao">Apresentação</a>':'')+'<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#videos">Vídeos</a>'
   : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a><a href="#mensagens">Mensagens</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
@@ -131,16 +131,13 @@ if(rec){
   if(cr[0]&&cr[0].texto) cartaTxt=cr[0].texto;
   albumDb = ar.map(x=>`${F.supabase.url}/storage/v1/object/public/album/${x.caminho}`);
 }
-const legFoto = p => /-capa-do-livro\./.test(p) ? 'Meu livro' : '';
+const legFoto = p => /-capa-do-livro\./.test(p) ? 'Meu livro' : /turma-\d+\.[a-z]+$/i.test(p) ? 'Minha turma' : '';
 const tilesHtml = arr => arr.map(p=>`<a class="tile"${legFoto(p)?` data-leg="${legFoto(p)}"`:''} href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('');
 const turmaFotos = F.turmaFotos||[];
 const albumCfg = {
   meu:  {fotos:C.fotos.concat(turmaFotos), vazio:`As fotos de ${esc(C.nome)} aparecem aqui em breve.`},
   conv: {fotos:albumDb, vazio:'As fotos enviadas pelos convidados aparecem aqui em breve.'}
 };
-const turmaSec = `<section id="turma"><h2>Minha turma</h2>${turmaFotos.length
-  ? `<div class="turma">${turmaFotos.map(p=>`<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto da turma" loading="lazy"></a>`).join('')}</div>`
-  : '<p class="priv">A foto da turma aparece aqui em breve.</p>'}</section>`;
 const vidEmbed = v => { const u=v.url||''; let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
   if(m) return `<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" title="${esc(v.titulo||'Vídeo')}" allow="fullscreen" allowfullscreen loading="lazy"></iframe>`;
   m=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
@@ -174,7 +171,6 @@ const recordacoes = `
   ${player}
   ${cartaSec}
   ${msgSec}
-  ${turmaSec}
   ${videosSec}
 </div>`;
 
