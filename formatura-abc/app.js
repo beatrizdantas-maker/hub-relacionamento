@@ -58,7 +58,7 @@ const hero = `
   ${fotos6.length>1?`<div class="dots">${fotos6.map((_,i)=>`<i class="${i===0?'on':''}"></i>`).join('')}</div>`:''}
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
-  ? '<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#convite">Convite</a><a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#turma">Turma</a><a href="#videos">Vídeos</a>'
+  ? (C.introducao?'<a href="#apresentacao">Apresentação</a>':'')+'<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#turma">Turma</a><a href="#videos">Vídeos</a>'
   : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a><a href="#mensagens">Mensagens</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
@@ -162,6 +162,7 @@ const introSec = C.introducao ? `<section id="apresentacao"><h2>Minha apresenta�
 const cartaSec = `<section id="carta"><h2>Palavras da professora</h2>${vidProf||`<p class="priv">Em breve, um vídeo especial da professora para ${esc(C.nome)}.</p>`}</section>`;
 const recordacoes = `
 <div class="wrap">
+  ${introSec}
   <section><p class="sub">Aqui ficam guardadas as lembranças de ${esc(C.nome)} na formatura do ABC.</p></section>
   <section id="album"><h2>Álbum</h2>
     <div class="albcards" id="albcards">
@@ -170,8 +171,6 @@ const recordacoes = `
     </div>
     <div id="albpanel" hidden><button type="button" class="albback" id="albback">← Voltar aos álbuns</button><h3 id="albtit" class="albtit"></h3><div class="album" id="mural"></div></div></section>
   ${player}
-  ${conviteRec}
-  ${introSec}
   ${cartaSec}
   ${msgSec}
   ${turmaSec}
