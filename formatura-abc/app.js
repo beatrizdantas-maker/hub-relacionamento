@@ -132,11 +132,11 @@ if(rec){
   albumDb = ar.map(x=>`${F.supabase.url}/storage/v1/object/public/album/${x.caminho}`);
 }
 const tilesHtml = arr => arr.map(p=>`<a class="tile" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('');
+const turmaFotos = F.turmaFotos||[];
 const albumCfg = {
-  meu:  {fotos:C.fotos, vazio:`As fotos de ${esc(C.nome)} aparecem aqui em breve.`},
+  meu:  {fotos:C.fotos.concat(turmaFotos), vazio:`As fotos de ${esc(C.nome)} aparecem aqui em breve.`},
   conv: {fotos:albumDb, vazio:'As fotos enviadas pelos convidados aparecem aqui em breve.'}
 };
-const turmaFotos = F.turmaFotos||[];
 const turmaSec = `<section id="turma"><h2>Minha turma</h2>${turmaFotos.length
   ? `<div class="turma">${turmaFotos.map(p=>`<a href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto da turma" loading="lazy"></a>`).join('')}</div>`
   : '<p class="priv">A foto da turma aparece aqui em breve.</p>'}</section>`;
