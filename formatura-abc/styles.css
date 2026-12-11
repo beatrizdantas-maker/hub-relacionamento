@@ -275,3 +275,5 @@ select option{background:#150f3d;color:#fff}
 .albback{border:0;border-radius:999px;padding:10px 18px;font:inherit;font-weight:800;background:#ffd23f;color:#1b1450;cursor:pointer}
 .albtit{margin:14px 0 0}
 @media(max-width:380px){.albcards{grid-template-columns:1fr}}
+
+.intro{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px}.intro p{margin:0 0 .8em;line-height:1.6;font-size:1.02rem}.intro p:last-child{margin-bottom:0}
