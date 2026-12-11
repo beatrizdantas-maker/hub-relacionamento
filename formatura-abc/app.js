@@ -158,6 +158,7 @@ const conviteRec = `<section id="convite"><h2>O convite</h2>
     <div class="stub"><b>${esc(F.escola)}<br>${ano}</b><div class="bar"></div></div></div></section>`;
 
 const vidProf = C.videoProfessora ? `<div class="vfesta"><div class="video">${vidEmbed({url:C.videoProfessora,titulo:'Palavras da professora'})}</div></div>` : '';
+const introSec = C.introducao ? `<section id="apresentacao"><h2>Minha apresentação</h2><div class="intro">${(C.introducao.match(/[^.!?]+[.!?]+(\s|$)/g)||[C.introducao]).reduce((g,f,i)=>{ if(i%3===0) g.push(''); g[g.length-1]+=f; return g; },[]).map(p=>`<p>${esc(p.trim())}</p>`).join('')}</div></section>` : '';
 const cartaSec = `<section id="carta"><h2>Palavras da professora</h2>${vidProf||`<p class="priv">Em breve, um vídeo especial da professora para ${esc(C.nome)}.</p>`}</section>`;
 const recordacoes = `
 <div class="wrap">
@@ -170,6 +171,7 @@ const recordacoes = `
     <div id="albpanel" hidden><button type="button" class="albback" id="albback">← Voltar aos álbuns</button><h3 id="albtit" class="albtit"></h3><div class="album" id="mural"></div></div></section>
   ${player}
   ${conviteRec}
+  ${introSec}
   ${cartaSec}
   ${msgSec}
   ${turmaSec}
