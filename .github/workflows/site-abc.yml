@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths: ['formatura-abc/**', '.github/workflows/site-abc.yml']
   workflow_dispatch:
+  schedule:
+    - cron: '5 22 12 12 *'   # 19h05 em Currais Novos (UTC-3) de 12/12: libera as fotos agendadas (festa.fotosLiberadasEm)
 
 permissions:
   contents: read

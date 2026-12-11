@@ -46,13 +46,16 @@ for (const ano of anos) {
   for (const c of criancas) {
     const out = path.join(dist, ano, c.slug);
     fs.mkdirSync(out, { recursive: true });
-    const src = path.join(base, 'fotos', c.slug);
-    let fotos = [];
+    // fotos da crianca; as de 'fotos-agendadas/' so entram depois de festa.fotosLiberadasEm (ex.: medalha e sousplat)
+    const liberadas = festa.fotosLiberadasEm && Date.now() >= Date.parse(festa.fotosLiberadasEm);
+    const pastas = [path.join(base, 'fotos', c.slug)]; if (liberadas) pastas.push(path.join(base, 'fotos-agendadas', c.slug));
+    const arq = {};
+    for (const d of pastas) if (fs.existsSync(d)) for (const f of fs.readdirSync(d)) if (IMG.test(f)) arq[f] = path.join(d, f);
+    let fotos = Object.keys(arq).sort();
     const ver = {};
-    if (fs.existsSync(src)) {
-      fotos = fs.readdirSync(src).filter(f => IMG.test(f)).sort();
+    if (fotos.length) {
       fs.mkdirSync(path.join(out, 'fotos'), { recursive: true });
-      for (const f of fotos) { fs.copyFileSync(path.join(src, f), path.join(out, 'fotos', f)); ver[f] = '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(path.join(src, f))).digest('hex').slice(0, 8); }
+      for (const f of fotos) { fs.copyFileSync(arq[f], path.join(out, 'fotos', f)); ver[f] = '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(arq[f])).digest('hex').slice(0, 8); }
     }
     if (fotos[0]) primeiraFoto[c.slug] = '../' + c.slug + '/fotos/' + fotos[0] + ver[fotos[0]];
     const vid = path.join(base, 'videos', c.slug + '.mp4');
