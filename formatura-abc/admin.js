@@ -274,6 +274,7 @@ const FORMATOS=[
   {id:'aula-saudade',titulo:'A4 · Aula da Saudade',desc:'Criança de farda (fundo removido) sobre a arte-mãe, sem o emblema, com o nome na faixa azul. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true},
   {id:'sousplat',titulo:'Sousplat redondo · Desenho da criança',semNome:true,desc:'O desenho e o nome escritos pela própria criança (extraídos da folha fotografada) dentro da arte Dreams Park. Formato circular, fundo externo transparente e fundo interno branco; PNG de 35 cm de diâmetro (4134 × 4134 px), 300 dpi.',comp:true},
   {id:'certificado',titulo:'A5 · Certificado Doutor do ABC',desc:'Certificado A5 (14,8 × 21 cm, 1748 × 2480 px, 300 dpi): foto de beca da criança acima da fita, nome completo em letra cursiva, assinatura da criança (da lista de nomes manuscritos) em Aluno e assinatura da professora da turma em Professora.',comp:true},
+  {id:'menu',titulo:'A4 · Menu Portal das Memórias',desc:'Folheto/cardápio A4 paisagem (29,7 × 21 cm, 3508 × 2480 px, 300 dpi): foto da criança de farda na nuvem, site da criança na barra e QR para os convidados enviarem fotos no quadrado.',comp:true},
   {id:'telao',titulo:'Telão · 1920 × 1080 (16:9)',nomeCompleto:true,desc:'Arte-mãe do telão ("Minha História no Dreams Park"): criança de farda (fundo removido) dentro da janela dourada, com o NOME COMPLETO na placa creme. 1920 × 1080 px.',comp:true},
   {id:'placa-turmas',unico:true,titulo:'Placa · Assinaturas por turma (Turma A, B e C)',desc:'Arte-mãe da placa com as assinaturas manuscritas das crianças, em ordem alfabética, dentro do quadro de cada turma. Uma peça só, 2896 × 2172 px.'},
   {id:'capa-livro',titulo:'A4 · Capa de livro',nomeCompleto:true,desc:'Criança em busto sobre a janela dourada, com o NOME COMPLETO na placa creme. A4 (21 × 29,7 cm), 2480 × 3508 px, 300 dpi.',comp:true}
@@ -332,6 +333,7 @@ async function pqComp(P,c,canvas,escala){
   if(P.pp) x.drawImage(P.pp,0,Math.round(cfg.primeiroPlanoY*H),W,H-Math.round(cfg.primeiroPlanoY*H));
   if(P.logo){ const L=cfg.logo, la=pqLogoAj(P.id), lw=L.w*la.esc*W, lh=lw*P.logo.naturalHeight/P.logo.naturalWidth; x.drawImage(P.logo,(L.cx+la.dx)*W-lw/2,(L.cy+la.dy)*H-lh/2,lw,lh); }
   if(cfg.certificado) return pqCert(P,c,x,W,H);
+  if(cfg.menu) return pqMenu(P,c,x,W,H);
   if(cfg.semNome) return;
   // CAMADA 4: nome, Fredoka Bold 700, maiusculas, centralizado pelos limites reais das letras (com acentos)
   const nome=pqNomeComp(c,cfg.nomeCompleto), fam='Fredoka, sans-serif';
@@ -352,6 +354,15 @@ async function pqComp(P,c,canvas,escala){
     const g=x.createLinearGradient(0,Y-tm.actualBoundingBoxAscent,0,Y+tm.actualBoundingBoxDescent); g.addColorStop(0,'#164C9A'); g.addColorStop(0.55,'#00265E'); g.addColorStop(1,'#001B50');
     x.fillStyle=g; x.fillText(ln,X,Y);
   });
+}
+// Menu do Portal das Memorias: foto na nuvem (ja desenhada), QR para os convidados enviarem fotos no quadrado e o site da crianca na barra
+async function pqMenu(P,c,x,W,H){
+  const K=P.cfg.menu;
+  try{ const q=P.qrs&&P.qrs[c.slug]||((P.qrs=P.qrs||{})[c.slug]=await loadImg(`../${F.ano}/qr/${c.slug}.svg`)), bx=K.qr[0]*W, by=K.qr[1]*H, bw=K.qr[2]*W, bh=K.qr[3]*H, s=Math.min(bw,bh)*0.97;
+    x.fillStyle='#fff'; x.fillRect(bx,by,bw,bh); x.drawImage(q,bx+(bw-s)/2,by+(bh-s)/2,s,s); }catch(e){}
+  const txt=K.prefixo+c.slug, bx=K.url[0]*W, by=K.url[1]*H, bw=K.url[2]*W, bh=K.url[3]*H; let fs=bh*0.62;
+  for(let i=0;i<60;i++){ x.font=`700 ${fs}px Fredoka, sans-serif`; if(x.measureText(txt).width<=bw*0.98) break; fs*=0.97; }
+  x.fillStyle='#0B2A6B'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(txt,bx+bw/2,by+bh/2+fs*0.04);
 }
 // Certificado: nome cursivo, assinatura do aluno (lista de nomes manuscritos) e da professora da turma
 async function pqCert(P,c,x,W,H){
