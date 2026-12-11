@@ -277,3 +277,5 @@ select option{background:#150f3d;color:#fff}
 @media(max-width:380px){.albcards{grid-template-columns:1fr}}
 
 .intro{background:#ffffff12;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px}.intro p{margin:0 0 .8em;line-height:1.6;font-size:1.02rem}.intro p:last-child{margin-bottom:0}
+
+.tile[data-leg]::after{content:attr(data-leg)}
