@@ -39,7 +39,7 @@ const wheel = (()=>{
 })();
 
 // ---------- Hero ----------
-const fotos6 = C.fotos.slice(0,6);
+const fotos6 = C.fotos.filter(p=>!/-\d-[a-z]/i.test(p)).slice(0,6); // o hero usa só as fotos da criança, não as artes do álbum
 const hero = `
 <header class="photo-hero" style="--c:${C.cor}">
   <div class="palco" role="img" aria-label="${esc(C.nome)} — ${esc(F.subtitulo||'Doutores do ABC')}">
