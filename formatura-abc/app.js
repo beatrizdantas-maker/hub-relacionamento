@@ -131,7 +131,8 @@ if(rec){
   if(cr[0]&&cr[0].texto) cartaTxt=cr[0].texto;
   albumDb = ar.map(x=>`${F.supabase.url}/storage/v1/object/public/album/${x.caminho}`);
 }
-const tilesHtml = arr => arr.map(p=>`<a class="tile" href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('');
+const legFoto = p => /-capa-do-livro\./.test(p) ? 'Meu livro' : '';
+const tilesHtml = arr => arr.map(p=>`<a class="tile"${legFoto(p)?` data-leg="${legFoto(p)}"`:''} href="${esc(p)}" target="_blank" rel="noopener"><img src="${esc(p)}" alt="Foto de ${esc(C.nome)}" loading="lazy"></a>`).join('');
 const turmaFotos = F.turmaFotos||[];
 const albumCfg = {
   meu:  {fotos:C.fotos.concat(turmaFotos), vazio:`As fotos de ${esc(C.nome)} aparecem aqui em breve.`},
