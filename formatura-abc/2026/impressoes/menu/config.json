@@ -1,6 +1,6 @@
 {
   "composicao": true,
-  "fotoRotulo": "menu",
+  "fotoRotulo": "com a letra",
   "tamanhoPx": [
     3508,
     2480
@@ -12,10 +12,10 @@
   "dpi": 300,
   "fundo": "fundo.webp",
   "janela": "janela.webp",
-  "recortes": "../53x65/recortes/",
+  "recortes": "../aula-saudade/recortes/",
   "ancora": [
     0.83125,
-    0.44045
+    0.43248
   ],
   "semNome": true,
   "versao": 1,
