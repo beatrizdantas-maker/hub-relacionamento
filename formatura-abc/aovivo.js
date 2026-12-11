@@ -9,7 +9,7 @@ const urlFoto = p => `${SB.url}/storage/v1/object/public/album/${p}`;
 let fotos = []; // [{caminho, nomes:[], t}] mais nova primeiro
 
 async function buscar(){
-  const r = await fetch(`${SB.url}/rest/v1/album_fotos?select=caminho,crianca_slug,criado_em&ano=eq.${F.ano}&order=criado_em.desc&limit=1000`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+SB.anonKey}});
+  const r = await fetch(`${SB.url}/rest/v1/album_fotos?select=caminho,crianca_slug,criado_em&ano=eq.${F.ano}${telao?'&telao=eq.true':''}&order=criado_em.desc&limit=1000`,{headers:{apikey:SB.anonKey,Authorization:'Bearer '+SB.anonKey}});
   if(!r.ok) throw new Error('http '+r.status);
   const rows = await r.json(), m = new Map();
   for(const x of rows){ const f=m.get(x.caminho)||{caminho:x.caminho,nomes:[],t:x.criado_em}; f.nomes.push(nomeDe(x.crianca_slug)); m.set(x.caminho,f); }
