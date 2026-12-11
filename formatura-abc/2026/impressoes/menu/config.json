@@ -1,0 +1,38 @@
+{
+  "composicao": true,
+  "fotoRotulo": "menu",
+  "tamanhoPx": [
+    3508,
+    2480
+  ],
+  "tamanhoCm": [
+    29.7,
+    21.0
+  ],
+  "dpi": 300,
+  "fundo": "fundo.webp",
+  "janela": "janela.webp",
+  "recortes": "../53x65/recortes/",
+  "ancora": [
+    0.83125,
+    0.44045
+  ],
+  "semNome": true,
+  "versao": 1,
+  "escMax": 1.6,
+  "menu": {
+    "qr": [
+      0.095,
+      0.47878,
+      0.1225,
+      0.16549
+    ],
+    "url": [
+      0.7145,
+      0.93281,
+      0.2325,
+      0.03607
+    ],
+    "prefixo": "abcdaunica.com.br/2026/"
+  }
+}
