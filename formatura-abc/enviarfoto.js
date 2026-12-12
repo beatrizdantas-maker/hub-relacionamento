@@ -5,28 +5,29 @@ const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const SB = F.supabase && F.supabase.url && F.supabase.anonKey ? F.supabase : null;
 const sel = new Set(); let paraTelao = true, files = [], busca = '', msg = '', erro = '', enviando = false, ultimo = 0;
-const pre = new URLSearchParams(location.search).get('c'); if(pre && K.some(c=>c.slug===pre)) sel.add(pre);
 
-function reduzir(file){ return new Promise((ok,no)=>{ const img=new Image(), u=URL.createObjectURL(file);
-  img.onload=()=>{ const s=Math.min(1,1600/Math.max(img.width,img.height)), cv=document.createElement('canvas'); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
-    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height); URL.revokeObjectURL(u);
-    let q=.82; const tenta=()=>cv.toBlob(b=>{ if(!b) return no(); if(b.size>1400000&&q>.45){ q-=.12; tenta(); } else { const r=new FileReader(); r.onload=()=>ok(r.result); r.readAsDataURL(b); } },'image/jpeg',q); tenta(); };
-  img.onerror=()=>{ URL.revokeObjectURL(u); no(); }; img.src=u; }); }
+function paraJpeg(src,w,h){ return new Promise((ok,no)=>{ const s=Math.min(1,1600/Math.max(w,h)), cv=document.createElement('canvas'); cv.width=Math.max(1,Math.round(w*s)); cv.height=Math.max(1,Math.round(h*s));
+  const cx=cv.getContext('2d'); if(!cx) return no(new Error('canvas')); cx.fillStyle='#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(src,0,0,cv.width,cv.height);
+  let q=.82; const tenta=()=>cv.toBlob(b=>{ if(!b) return no(new Error('blob')); if(b.size>1400000&&q>.45){ q-=.12; tenta(); } else { const r=new FileReader(); r.onload=()=>ok(r.result); r.onerror=()=>no(new Error('leitura')); r.readAsDataURL(b); } },'image/jpeg',q); tenta(); }); }
+async function reduzir(file){
+  if(window.createImageBitmap){ try{ const bm=await createImageBitmap(file,{imageOrientation:'from-image'}); const r=await paraJpeg(bm,bm.width,bm.height); if(bm.close) bm.close(); return r; }catch(e){} }
+  return new Promise((ok,no)=>{ const img=new Image(), u=URL.createObjectURL(file);
+    img.onload=()=>{ URL.revokeObjectURL(u); paraJpeg(img,img.naturalWidth||img.width,img.naturalHeight||img.height).then(ok,no); };
+    img.onerror=()=>{ URL.revokeObjectURL(u); no(new Error('formato')); }; img.src=u; }); }
 
 async function enviar(){
   erro=''; msg='';
   if(!sel.size){ erro='Escolha pelo menos uma criança que aparece na foto.'; return desenhar(); }
   if(!files.length){ erro='Escolha pelo menos uma foto.'; return desenhar(); }
   if(Date.now()-ultimo<8000){ erro='Aguarde alguns segundos para enviar de novo.'; return desenhar(); }
-  if($('#hp') && $('#hp').value) return; // campo-isca
   enviando=true; desenhar();
   try{
-    const fotos=[]; for(const f of files.slice(0,5)) fotos.push(await reduzir(f));
+    const fotos=[]; for(const f of files.slice(0,5)){ try{ fotos.push(await reduzir(f)); }catch(e){ throw new Error('foto:'+(f.name||'')); } }
     const r=await fetch(`${SB.url}/functions/v1/enviar-foto`,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.anonKey,Authorization:'Bearer '+SB.anonKey},body:JSON.stringify({ano:F.ano,criancas:[...sel],autor:($('#autor')||{}).value||'',telao:paraTelao,fotos})});
     const j=await r.json().catch(()=>({}));
     if(r.ok && j.status==='publicada'){ msg=j.mensagem||'Foto enviada!'; files=[]; ultimo=Date.now(); }
-    else erro=j.mensagem||'Não consegui enviar agora. Tente de novo em instantes.';
-  }catch(e){ erro='Não consegui enviar agora. Confira a internet e tente de novo.'; }
+    else erro=j.mensagem||('Não consegui enviar agora (erro '+(j.erro||r.status)+'). Tente de novo em instantes.');
+  }catch(e){ erro=String(e&&e.message).startsWith('foto:')?'Não consegui ler a foto '+String(e.message).slice(5)+'. Tente escolher de novo ou use outra foto (JPG ou PNG).':'Não consegui enviar agora ('+((e&&e.message)||'sem conexão')+'). Confira a internet e tente de novo.'; }
   enviando=false; desenhar();
 }
 
@@ -46,7 +47,6 @@ function desenhar(){
     <h2 style="font-size:1.1rem;margin-top:20px">3. Seu nome (opcional)</h2>
     <input id="autor" maxlength="80" autocomplete="name" placeholder="Ex.: Tia Ana" value="${esc(autorAtual)}">
     <label style="display:flex;gap:10px;align-items:center;margin-top:18px;font-weight:800;cursor:pointer"><input type="checkbox" id="tel" ${paraTelao?'checked':''} style="width:22px;height:22px;flex:none"> 📺 Mostrar esta foto no telão da festa</label>
-    <input type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <p class="err" role="alert">${esc(erro)}</p><p class="okmsg" role="status">${esc(msg)}</p>
     <div class="row" style="justify-content:flex-start"><button class="btn" id="env" type="button" ${enviando||!SB?'disabled':''}>${enviando?'Enviando…':'Enviar foto'}</button></div>
     <p class="priv">${SB?'A foto aparece no álbum na hora; no telão só se a caixa acima estiver marcada. Por favor, envie só fotos da festa. A escola pode ocultar qualquer foto.':'Modo demonstração: o envio só funciona com o banco de dados ligado.'}</p>
