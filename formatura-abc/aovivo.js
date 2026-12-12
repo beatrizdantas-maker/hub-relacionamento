@@ -39,14 +39,59 @@ $('#app').innerHTML=`<div id="tl" style="position:fixed;inset:0;display:flex;ali
   <img id="tl-b" alt="" style="position:absolute;max-width:94vw;max-height:88vh;border-radius:18px;box-shadow:0 10px 60px #000a;opacity:0;transition:opacity .9s">
   <div id="tl-n" style="position:absolute;left:0;right:0;bottom:2.2vh;text-align:center;color:#fff;font:800 clamp(18px,3vh,34px) Nunito,sans-serif;text-shadow:0 2px 8px #000"></div>
   <div id="tl-v" style="text-align:center;color:#fff;font:800 clamp(22px,4vh,44px) Nunito,sans-serif">📸 As fotos da festa vão aparecer aqui!<br><small style="font-weight:600;opacity:.8">Escaneie o QR e envie a sua</small></div></div>`;
-const imgs=[$('#tl-a'),$('#tl-b')]; let lado=0, vistas=new Set(), ordem=0;
+const imgs=[$('#tl-a'),$('#tl-b')]; let lado=0, vistas=new Set(), ordem=0, atual=null, pausado=false;
 const mostrar=f=>{ const nova=imgs[lado^1], velha=imgs[lado]; nova.onload=()=>{ nova.style.opacity=1; velha.style.opacity=0; lado^=1; };
-  nova.src=urlFoto(f.caminho); $('#tl-v').style.display='none';
+  atual=f; nova.src=urlFoto(f.caminho); $('#tl-v').style.display='none';
   $('#tl-n').textContent = f.nomes.length>3 ? f.nomes.slice(0,3).join(' · ')+' e mais' : f.nomes.join(' · '); };
-const proxima=()=>{ if(!fotos.length) return;
+const proxima=()=>{ if(pausado||!fotos.length) return;
   const nova=fotos.find(f=>!vistas.has(f.caminho));           // foto recém-chegada passa na frente
   const f = nova || fotos[ordem++ % fotos.length];
   vistas.add(f.caminho); mostrar(f); };
-const ciclo=async()=>{ try{ fotos=await buscar(); }catch(e){} };
+const ciclo=async()=>{ try{ fotos=await buscar(); if(atual&&!fotos.some(x=>x.caminho===atual.caminho)) atual=null; }catch(e){} };
 ciclo().then(proxima); setInterval(ciclo,8000); setInterval(proxima,7000);
+
+// ---------- administrador do telao: tirar ou apagar a foto que esta na tela ----------
+// Entrar com o mesmo e-mail/senha do admin (so neste navegador). Abrir o painel: botao discreto no canto ou tecla M.
+const TKEY='abc-admin-token'; const getTk=()=>{ try{ return sessionStorage.getItem(TKEY)||''; }catch(e){ return ''; } };
+const setTk=v=>{ try{ v?sessionStorage.setItem(TKEY,v):sessionStorage.removeItem(TKEY); }catch(e){} };
+const painel=document.createElement('div');
+painel.style.cssText='position:fixed;right:14px;bottom:14px;z-index:20;font:700 15px Nunito,sans-serif;color:#fff;text-align:right';
+document.body.appendChild(painel);
+let aberto=false, aviso='', fase='fechado', senhaErro='';
+const btnCss='background:#fff;color:#2a1670;border:0;border-radius:12px;padding:10px 14px;font:800 15px Nunito,sans-serif;cursor:pointer;margin:4px 0 0 6px';
+const hdr=()=>({apikey:SB.anonKey,Authorization:'Bearer '+getTk()});
+function render(){
+  if(!aberto){ painel.innerHTML='<button id="pm-o" title="Administrador do telão (tecla M)" style="background:#0000;color:#fff;border:0;font-size:20px;opacity:.18;cursor:pointer">⚙</button>'; $('#pm-o').onclick=()=>{ aberto=true; render(); }; return; }
+  if(!getTk()){
+    painel.innerHTML='<form id="pm-f" style="background:#1d1250ee;padding:14px;border-radius:16px;text-align:left;min-width:260px"><b>Administrador do telão</b><br><input id="pm-e" type="email" placeholder="E-mail" required style="width:100%;margin:8px 0 0;padding:9px;border-radius:8px;border:0"><input id="pm-s" type="password" placeholder="Senha" required style="width:100%;margin:6px 0 0;padding:9px;border-radius:8px;border:0"><p style="color:#ffb4b4;margin:6px 0 0">'+esc(senhaErro)+'</p><button type="submit" style="'+btnCss+';margin-left:0">Entrar</button><button type="button" id="pm-x" style="'+btnCss+'">Fechar</button></form>';
+    $('#pm-x').onclick=()=>{ aberto=false; senhaErro=''; render(); };
+    $('#pm-f').onsubmit=async e=>{ e.preventDefault(); senhaErro='Entrando…'; render0(); try{ const r=await fetch(SB.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB.anonKey,'Content-Type':'application/json'},body:JSON.stringify({email:$('#pm-e').value.trim(),password:$('#pm-s').value})}); const j=await r.json(); if(!r.ok||!j.access_token) throw 0; setTk(j.access_token); senhaErro=''; }catch(x){ senhaErro='E-mail ou senha incorretos.'; } render(); };
+    return; }
+  pausado=true;
+  const nm=atual?esc((atual.nomes||[]).join(', ')):'';
+  painel.innerHTML='<div style="background:#1d1250ee;padding:14px;border-radius:16px;text-align:left;max-width:340px"><b>Administrador do telão</b> <small style="opacity:.8">(slideshow pausado)</small><p style="margin:8px 0 0">'+(atual?'Foto na tela'+(nm?': '+nm:''):'Nenhuma foto na tela agora.')+'</p><p style="color:#ffe27a;margin:6px 0 0;min-height:1.2em">'+esc(aviso)+'</p>'
+   +(atual?'<button id="pm-t" style="'+btnCss+'">Tirar do telão</button><button id="pm-d" style="'+btnCss+'">🗑 Apagar de vez</button>':'')
+   +'<button id="pm-n" style="'+btnCss+'">Próxima ▶</button><button id="pm-c" style="'+btnCss+'">Fechar e continuar</button><button id="pm-q" style="'+btnCss+'">Sair</button></div>';
+  $('#pm-c').onclick=()=>{ aberto=false; pausado=false; aviso=''; render(); };
+  $('#pm-n').onclick=()=>{ const p=pausado; pausado=false; proxima(); pausado=p; render(); };
+  $('#pm-q').onclick=()=>{ setTk(''); aberto=false; pausado=false; aviso=''; render(); };
+  if(atual){ $('#pm-t').onclick=()=>acao('tirar'); $('#pm-d').onclick=function(){ if(this.dataset.s) acao('apagar'); else { this.dataset.s='1'; this.textContent='Confirmar: apagar de vez'; } }; }
+}
+function render0(){ const p=painel.querySelector('p'); if(p) p.textContent=senhaErro; }
+async function acao(tipo){
+  const f=atual; if(!f) return; const c=encodeURIComponent(f.caminho);
+  try{
+    const r = tipo==='tirar'
+      ? await fetch(SB.url+'/rest/v1/album_fotos?ano=eq.'+F.ano+'&caminho=eq.'+c,{method:'PATCH',headers:Object.assign({'Content-Type':'application/json',Prefer:'return=minimal'},hdr()),body:JSON.stringify({telao:false})})
+      : await fetch(SB.url+'/rest/v1/album_fotos?ano=eq.'+F.ano+'&caminho=eq.'+c,{method:'DELETE',headers:hdr()});
+    if(r.status===401||r.status===403){ setTk(''); aviso='Sessão expirada. Entre de novo.'; return render(); }
+    if(!r.ok) throw 0;
+    if(tipo==='apagar') await fetch(SB.url+'/storage/v1/object/album/'+f.caminho,{method:'DELETE',headers:hdr()}).catch(()=>{});
+    fotos=fotos.filter(x=>x.caminho!==f.caminho); vistas.delete(f.caminho); atual=null;
+    aviso=tipo==='tirar'?'Foto tirada do telão (continua no álbum).':'Foto apagada.';
+    const p=pausado; pausado=false; proxima(); pausado=p; render();
+  }catch(e){ aviso='Não consegui. Tente de novo.'; render(); }
+}
+document.addEventListener('keydown',e=>{ if(e.key==='m'||e.key==='M'){ if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)) return; aberto=!aberto; if(!aberto){ pausado=false; aviso=''; } render(); } });
+render();
 })();
