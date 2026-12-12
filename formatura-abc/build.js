@@ -58,6 +58,10 @@ for (const ano of anos) {
       for (const f of fotos) { fs.copyFileSync(arq[f], path.join(out, 'fotos', f)); ver[f] = '?v=' + require('crypto').createHash('md5').update(fs.readFileSync(arq[f])).digest('hex').slice(0, 8); }
     }
     if (fotos[0]) primeiraFoto[c.slug] = '../' + c.slug + '/fotos/' + fotos[0] + ver[fotos[0]];
+    // musica da crianca: so entra depois de festa.fotosLiberadasEm (mesma regra das fotos agendadas)
+    let musica = '';
+    const mus = path.join(base, 'musicas-agendadas', c.slug + '.mp3');
+    if (liberadas && fs.existsSync(mus)) { fs.mkdirSync(out, { recursive: true }); fs.copyFileSync(mus, path.join(out, 'musica.mp3')); musica = 'musica.mp3'; }
     const vid = path.join(base, 'videos', c.slug + '.mp4');
     let video = '', poster = '';
     if (fs.existsSync(vid)) {
@@ -66,7 +70,7 @@ for (const ano of anos) {
       const pj = path.join(base, 'videos', c.slug + '.jpg');
       if (fs.existsSync(pj)) { fs.copyFileSync(pj, path.join(out, 'video.jpg')); poster = 'video.jpg'; }
     }
-    const data = { festa: { ...festa, ano: Number(ano) }, crianca: { ...c, ...(foco[c.slug] != null ? { foco: foco[c.slug] } : {}), ...(video ? { video, videoPoster: poster } : {}), fotos: fotos.map(f => 'fotos/' + f + ver[f]) } };
+    const data = { festa: { ...festa, ano: Number(ano) }, crianca: { ...c, musica, ...(foco[c.slug] != null ? { foco: foco[c.slug] } : {}), ...(video ? { video, videoPoster: poster } : {}), fotos: fotos.map(f => 'fotos/' + f + ver[f]) } };
     fs.writeFileSync(path.join(out, 'index.html'),
       tpl.replace('__TITLE__', `${c.nome} · ${festa.tema || festa.titulo}`).replace('__DATA__', safe(data)));
     console.log(`✔ dist/${ano}/${c.slug}/  (${fotos.length} foto(s))`);
