@@ -35,8 +35,8 @@ if(!telao){
 document.body.style.cssText='margin:0;background:#120a2e;overflow:hidden';
 document.querySelectorAll('.marca,footer').forEach(e=>e.remove());
 $('#app').innerHTML=`<div id="tl" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2a1670,#120a2e)">
-  <img id="tl-a" alt="" style="position:absolute;max-width:94vw;max-height:88vh;border-radius:18px;box-shadow:0 10px 60px #000a;opacity:0;transition:opacity .9s">
-  <img id="tl-b" alt="" style="position:absolute;max-width:94vw;max-height:88vh;border-radius:18px;box-shadow:0 10px 60px #000a;opacity:0;transition:opacity .9s">
+  <img id="tl-a" alt="" style="position:absolute;max-width:86vw;max-height:88vh;border-radius:18px;box-shadow:0 10px 60px #000a;opacity:0;transition:opacity .9s">
+  <img id="tl-b" alt="" style="position:absolute;max-width:86vw;max-height:88vh;border-radius:18px;box-shadow:0 10px 60px #000a;opacity:0;transition:opacity .9s">
   <div id="tl-n" style="position:absolute;left:0;right:0;bottom:2.2vh;text-align:center;color:#fff;font:800 clamp(18px,3vh,34px) Nunito,sans-serif;text-shadow:0 2px 8px #000"></div>
   <div id="tl-v" style="text-align:center;color:#fff;font:800 clamp(22px,4vh,44px) Nunito,sans-serif">📸 As fotos da festa vão aparecer aqui!<br><small style="font-weight:600;opacity:.8">Escaneie o QR e envie a sua</small></div></div>`;
 const imgs=[$('#tl-a'),$('#tl-b')]; let lado=0, vistas=new Set(), ordem=0, atual=null, pausado=false;
@@ -57,6 +57,10 @@ const setTk=v=>{ try{ v?sessionStorage.setItem(TKEY,v):sessionStorage.removeItem
 const painel=document.createElement('div');
 painel.style.cssText='position:fixed;right:14px;bottom:14px;z-index:20;font:700 15px Nunito,sans-serif;color:#fff;text-align:right';
 document.body.appendChild(painel);
+// quadradinho ao lado da foto, sempre visivel: abre as opcoes de tirar/apagar a foto que esta na tela
+const quad=document.createElement('button'); quad.type='button'; quad.id='pm-q1'; quad.title='Tirar ou apagar esta foto';
+quad.style.cssText='position:fixed;right:2.2vw;top:50%;transform:translateY(-50%);z-index:19;width:clamp(48px,7vh,72px);height:clamp(48px,7vh,72px);border-radius:14px;border:2px solid #fff6;background:#ffffff26;color:#ff6b6b;font:900 clamp(26px,4.5vh,44px)/1 Nunito,sans-serif;cursor:pointer;backdrop-filter:blur(4px)';
+quad.textContent='✕'; quad.onclick=()=>{ aberto=true; render(); }; document.body.appendChild(quad);
 let aberto=false, aviso='', fase='fechado', senhaErro='';
 const btnCss='background:#fff;color:#2a1670;border:0;border-radius:12px;padding:10px 14px;font:800 15px Nunito,sans-serif;cursor:pointer;margin:4px 0 0 6px';
 const hdr=()=>({apikey:SB.anonKey,Authorization:'Bearer '+getTk()});
