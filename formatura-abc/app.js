@@ -59,12 +59,13 @@ const hero = `
 </header>
 <nav class="nav2" aria-label="Mapa do parque">${rec
   ? (C.introducao?'<a href="#apresentacao">Apresentação</a>':'')+'<a href="#album">Álbum</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#carta">Carta</a><a href="#mensagens">Mensagens</a><a href="#videos">Vídeos</a>'
-  : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a>'+(C.musica?'<a href="#musica">Música</a>':'')+'<a href="#ingresso">Ingresso</a><a href="#mensagens">Mensagens</a>'}</nav>`;
+  : '<a href="#cinema">Cinema</a><a href="#programacao">Programação</a><a href="#ingresso">Ingresso</a><a href="#mensagens">Mensagens</a>'}</nav>`;
 
 const player = !C.musica ? '' : `
 <section id="musica"><h2>A música da ${esc(C.nome)}</h2>
-  <div class="card"><audio id="aud" src="${esc(C.musica)}" controls preload="none" style="width:100%"></audio>
-  <div style="text-align:center;margin-top:10px;font-weight:800">${esc(C.letra.join(' · '))}</div></div></section>`;
+  <div class="card"><p style="text-align:center;margin:0 0 10px;font-weight:700">🎵 Uma música feita especialmente para ${esc(C.nome)}</p>
+  <audio id="aud" src="${esc(C.musica)}" controls preload="none" style="width:100%"></audio>
+  <p style="text-align:center;margin:12px 0 0"><a href="${esc(C.musica)}" download="Musica-${esc(C.nome)}.mp3" style="color:inherit;font-weight:800">⬇ Baixar a música</a></p></div></section>`;
 
 const cinema = (titulo)=>`<section id="cinema"><h2>${titulo}</h2>
   <div class="cinema">${bulbs('t')}
@@ -117,7 +118,6 @@ const convite = `
     </div>
   </section>
   ${msgSec}
-  ${player}
 </div>`;
 
 // ---------- Recordações ----------
