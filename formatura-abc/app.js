@@ -167,7 +167,7 @@ const recordacoes = `
       <button type="button" class="albcard" data-alb="meu"><span class="ic" aria-hidden="true">🎓</span><b>Meu álbum do ABC</b><small>${albumCfg.meu.fotos.length} foto${albumCfg.meu.fotos.length===1?'':'s'}</small></button>
       <button type="button" class="albcard" data-alb="conv"><span class="ic" aria-hidden="true">🎉</span><b>Álbum dos convidados</b><small>${albumCfg.conv.fotos.length} foto${albumCfg.conv.fotos.length===1?'':'s'}</small></button>
     </div>
-    <div id="albpanel" hidden><button type="button" class="albback" id="albback">← Voltar aos álbuns</button><h3 id="albtit" class="albtit"></h3><div class="album" id="mural"></div></div></section>
+    <div id="albpanel" hidden><button type="button" class="albback" id="albback">← Voltar aos álbuns</button><h3 id="albtit" class="albtit"></h3><p id="albenv" hidden style="margin:12px 0 0"><a class="albback" href="../enviar-foto/" style="display:inline-block;text-decoration:none">📸 Enviar mais fotos</a></p><div class="album" id="mural"></div></div></section>
   ${player}
   ${cartaSec}
   ${msgSec}
@@ -181,6 +181,7 @@ if(rec){
   const cards=$('#albcards'), painel=$('#albpanel');
   const abrir=k=>{ const c=albumCfg[k]; $('#albtit').textContent=k==='meu'?'Meu álbum do ABC':'Álbum dos convidados';
     $('#mural').innerHTML=c.fotos.length?tilesHtml(c.fotos):`<p class="priv" style="column-span:all">${c.vazio}</p>`;
+    $('#albenv').hidden = k!=='conv';
     cards.hidden=true; painel.hidden=false; $('#album').scrollIntoView({behavior:'smooth',block:'start'}); };
   document.querySelectorAll('.albcard').forEach(b=>b.onclick=()=>abrir(b.dataset.alb));
   $('#albback').onclick=()=>{ painel.hidden=true; cards.hidden=false; };
